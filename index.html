@@ -4,1701 +4,567 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Kasify POS - Multi-Toko, Kepala Toko, Staff & Owner</title>
-  <meta name="description" content="Aplikasi Kasir POS Multi-Toko ringan berbasis web dengan sistem FEFO, manajemen peran Owner, Kepala Toko, dan Kasir/Staff Shift, serta sinkronisasi Firebase Realtime Database." />
-  <meta name="theme-color" content="#0F1E2E" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Kasify POS" />
+  <meta name="theme-color" content="#1F2937" />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <style>
     :root {
-      --bg-dark: #0F1E2E;
-      --bg-card: #ffffff;
-      --bg-soft: #F3F7FA;
-      --bg-muted: #E6EEF4;
-      --text-main: #0F1E2E;
-      --text-muted: #5B7083;
-      --border: #D5E1EA;
-      --primary: #0E9A84;
-      --primary-hover: #0B7C6A;
-      --primary-soft: #E6F7F4;
-      --emerald: #0E9A84;
-      --emerald-soft: #E6F7F4;
-      --gold: #F5B335;
-      --gold-dark: #E59B1A;
-      --blue: #1D4ED8;
-      --blue-soft: #EFF6FF;
-      --amber: #B45309;
-      --amber-soft: #FEF6E4;
-      --radius: 16px;
-      --radius-sm: 10px;
-      --shadow: 0 10px 25px -5px rgba(15, 30, 46, 0.08), 0 8px 10px -6px rgba(15, 30, 46, 0.04);
+      --bg-canvas: #F8F6F2; --bg-card: #FFFFFF; --bg-soft: #F3EFE9;
+      --text-main: #1F2937; --text-muted: #6B7280; --border: #E5DFD5;
+      --primary: #D97706; --primary-hover: #B45309; --primary-soft: #FEF3C7;
+      --emerald: #0E9A84; --emerald-soft: #E6F7F4; --blue: #4E7E8A; --blue-soft: #E8F1F3;
+      --radius: 20px; --shadow: 0 10px 26px -8px rgba(31, 41, 55, 0.08);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif; }
-    body { background: var(--bg-soft); color: var(--text-main); min-height: 100vh; line-height: 1.45; }
+    body { background: var(--bg-canvas); color: var(--text-main); min-height: 100vh; line-height: 1.45; }
     .hidden { display: none !important; }
-    button, input, select, textarea { font-family: inherit; font-size: 14px; }
-    button { cursor: pointer; border: none; background: transparent; transition: all .15s ease; }
-    button:active { transform: scale(0.98); }
+    button, input, select { font-family: inherit; font-size: 14px; }
+    button { cursor: pointer; border: none; background: transparent; transition: all .16s ease; }
+    button:active { transform: scale(0.97); }
 
-    /* LOGIN SCREEN */
-    #login-screen {
-      min-height: 100vh;
-      background: radial-gradient(circle at top right, #163A4A 0%, #0F1E2E 55%, #09131D 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .login-card {
-      background: #132537;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      color: #F8FAFC;
-      width: 100%;
-      max-width: 440px;
-      border-radius: 24px;
-      padding: 28px 24px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
-    }
-    .login-card .login-title { color: #FFFFFF; }
-    .login-card .form-label { color: #CBD5E1; }
-    .login-card .form-control { background: #0F1E2E; border-color: #27415A; color: #FFFFFF; }
-    .login-card .form-control:focus { border-color: #14B8A6; box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2); }
-    .login-card .role-tabs { background: #0B1622; }
-    .login-card .role-tab { color: #94A3B8; }
-    .login-card .role-tab.active { background: #0E9A84; color: #FFFFFF; }
-    .login-card .login-hint { color: #94A3B8; }
-    .login-card .btn-outline { background: transparent; color: #CBD5E1; border-color: #27415A; }
-    .login-card .btn-outline:hover { background: rgba(255,255,255,0.06); }
-    .login-card .brand-badge { background: rgba(14, 154, 132, 0.2); color: #2DD4BF; border: 1px solid rgba(45, 212, 191, 0.35); }
-    .login-card .cloud-pill { background: rgba(255,255,255,0.08); color: #CBD5E1; }
-    .login-card .cloud-pill.online { background: rgba(14, 154, 132, 0.25); color: #5EEAD4; }
-    .login-logo-wrap { display: flex; justify-content: center; margin-bottom: 12px; }
-    .login-logo-img { width: 88px; height: 88px; object-fit: contain; border-radius: 20px; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.45)); }
-    .btn-gold { background: linear-gradient(135deg, #F5B335 0%, #E59B1A 100%); color: #0F1E2E; font-weight: 800; }
-    .btn-gold:hover { filter: brightness(1.06); }
-    #app-splash {
-      position: fixed; inset: 0;
-      background: radial-gradient(circle at center, #163A4A 0%, #0F1E2E 65%, #09131D 100%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      z-index: 9999; transition: opacity 0.4s ease, visibility 0.4s ease;
-    }
+    #app-splash { position: fixed; inset: 0; background: linear-gradient(145deg, #2D2A26 0%, #5B5349 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity .35s ease, visibility .35s ease; }
     #app-splash.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-logo { width: 112px; height: 112px; object-fit: contain; margin-bottom: 14px; animation: pulseLogo 1.4s ease-in-out infinite; }
-    @keyframes pulseLogo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-    .login-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
-    .brand-badge {
-      display: inline-block;
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 800;
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 6px;
-    }
-    .login-title { font-size: 22px; font-weight: 800; color: var(--text-main); }
-    .cloud-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: var(--bg-muted);
-      color: var(--text-muted);
-      white-space: nowrap;
-    }
-    .cloud-pill.online { background: var(--emerald-soft); color: var(--emerald); }
+    .splash-logo { width: 92px; height: 92px; border-radius: 24px; object-fit: contain; margin-bottom: 12px; }
 
-    .role-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--bg-muted);
-      padding: 5px;
-      border-radius: 14px;
-      margin-bottom: 18px;
-    }
-    .role-tab {
-      padding: 9px 6px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-      text-align: center;
-    }
-    .role-tab.active {
-      background: #ffffff;
-      color: var(--text-main);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-    }
+    #login-screen { min-height: 100vh; background: linear-gradient(160deg, #F8F6F2 0%, #EFEAE2 100%); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: 28px; width: 100%; max-width: 430px; padding: 26px 22px; box-shadow: 0 22px 45px -16px rgba(31,41,55,0.16); }
+    .login-logo-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+    .login-logo-img { width: 76px; height: 76px; border-radius: 22px; object-fit: contain; border: 1px solid var(--border); }
+    .login-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 16px; }
+    .brand-badge { display: inline-block; background: var(--primary-soft); color: var(--primary-hover); font-weight: 800; font-size: 11px; letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; margin-bottom: 4px; }
+    .login-title { font-size: 22px; font-weight: 800; }
+    .cloud-pill { font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 999px; background: var(--bg-soft); color: var(--text-muted); border: 1px solid var(--border); }
+    .cloud-pill.online { background: var(--emerald-soft); color: var(--emerald); border-color: #B7E4DC; }
 
-    .form-group { margin-bottom: 14px; }
-    .form-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    .form-control {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: #ffffff;
-      color: var(--text-main);
-      outline: none;
-    }
-    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(153, 27, 27, 0.12); }
+    .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--bg-soft); padding: 5px; border-radius: 16px; margin-bottom: 16px; }
+    .role-tab { padding: 9px 6px; border-radius: 12px; font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .role-tab.active { background: #1F2937; color: #FFFFFF; }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-weight: 700;
-      font-size: 13px;
-    }
+    .form-group { margin-bottom: 13px; }
+    .form-label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; }
+    .form-control { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: 12px; background: #FFFDF9; color: var(--text-main); outline: none; }
+    .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(217,119,6,0.14); }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 13px; }
     .btn-block { width: 100%; padding: 12px; font-size: 14px; }
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-dark { background: var(--bg-dark); color: #ffffff; }
-    .btn-dark:hover { background: #1e293b; }
-    .btn-emerald { background: var(--emerald); color: #ffffff; }
-    .btn-emerald:hover { background: #065f46; }
-    .btn-blue { background: var(--blue); color: #ffffff; }
-    .btn-outline { background: #ffffff; color: var(--text-main); border: 1.5px solid var(--border); }
-    .btn-outline:hover { background: var(--bg-soft); }
-    .btn-danger-soft { background: var(--primary-soft); color: var(--primary); }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-gold { background: linear-gradient(135deg, #E5A93C 0%, #D97706 100%); color: #FFFFFF; }
+    .btn-primary, .btn-emerald { background: var(--emerald); color: #FFFFFF; }
+    .btn-dark { background: #1F2937; color: #FFFFFF; }
+    .btn-blue { background: var(--blue); color: #FFFFFF; }
+    .btn-outline { background: #FFFFFF; color: var(--text-main); border: 1.5px solid var(--border); }
+    .btn-danger-soft { background: #FEE2E2; color: #B91C1C; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
 
-    .login-hint {
-      margin-top: 14px;
-      font-size: 11px;
-      color: var(--text-muted);
-      text-align: center;
-      line-height: 1.5;
-    }
+    .monefy-header { position: sticky; top: 0; z-index: 40; background: rgba(248, 246, 242, 0.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .monefy-header-inner { max-width: 1080px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-sq { width: 42px; height: 42px; border-radius: 13px; background: #1F2937; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .info-chip { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--border); color: var(--text-main); }
+    .info-chip.live { background: var(--emerald-soft); color: var(--emerald); border-color: #B7E4DC; }
+    .user-pill { display: inline-flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #2563EB; }
 
-    /* APP SHELL */
-    .topbar {
-      background: var(--bg-dark);
-      color: #ffffff;
-      padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
-    }
-    .topbar-inner {
-      max-width: 1200px;
-      margin: 0 auto;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .topbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .logo-pill { background: var(--primary); color: #fff; font-weight: 900; font-size: 12px; padding: 5px 10px; border-radius: 8px; letter-spacing: 0.04em; }
-    .role-pill { font-size: 11px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--emerald-soft); color: var(--emerald); text-transform: uppercase; }
-    .role-pill.owner { background: #ede9fe; color: #6d28d9; }
-    .role-pill.manager { background: var(--amber-soft); color: var(--amber); }
-    .topbar-user { font-size: 13px; font-weight: 700; color: #f8fafc; }
-    .store-chip { font-size: 12px; padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.12); color: #e2e8f0; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 16px 16px 108px; }
 
-    .container { max-width: 1200px; margin: 0 auto; padding: 18px 16px 48px; }
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
-    }
-    .section-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; color: var(--text-main); }
-    .sub-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; color: var(--text-main); }
+    .date-banner { background: linear-gradient(135deg, #4B463F 0%, #7C7367 58%, #A89E91 100%); color: #FFFFFF; border-radius: 24px; padding: 20px; margin-bottom: 18px; box-shadow: 0 14px 28px -12px rgba(75, 70, 63, 0.45); }
+    .date-banner-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .banner-brand { font-size: 20px; font-weight: 900; }
+    .banner-greet { font-size: 13px; color: rgba(255,255,255,0.9); margin-top: 2px; }
+    .banner-clock { font-size: 26px; font-weight: 800; line-height: 1.05; text-align: right; }
+    .banner-subclock { font-size: 12px; color: rgba(255,255,255,0.85); text-align: right; margin-top: 2px; }
+    .date-banner-footer { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.22); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+
+    .monefy-section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .monefy-section-title { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); }
+    .monefy-link { font-size: 13px; font-weight: 800; color: var(--primary); }
+    .monefy-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 14px; margin-bottom: 18px; }
+    @media (min-width: 640px) { .monefy-grid { grid-template-columns: repeat(4, 1fr); } }
+    .monefy-tile { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 10px 6px; border-radius: 20px; }
+    .monefy-tile:hover .monefy-sq { transform: translateY(-3px); }
+    .monefy-sq { width: 66px; height: 66px; border-radius: 22px; display: flex; align-items: center; justify-content: center; color: #FFFFFF; box-shadow: 0 8px 16px -6px rgba(31,41,55,0.16); }
+    .monefy-sq svg { width: 30px; height: 30px; stroke-width: 2; }
+    .sq-gold { background: #E5A93C; } .sq-teal { background: #5B8A8E; } .sq-green { background: #5F9668; }
+    .sq-indigo { background: #757EA8; } .sq-rust { background: #C57B57; } .sq-sage { background: #5E877B; }
+    .monefy-label { font-size: 13px; font-weight: 800; color: var(--text-main); }
+    .monefy-sub { font-size: 11px; color: var(--text-muted); max-width: 140px; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .sub-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; }
     .muted { color: var(--text-muted); font-size: 12px; }
+    .grid { display: grid; gap: 12px; }
+    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .stat-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 13px; }
+    .stat-label { font-size: 11px; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
+    .stat-value { font-size: 20px; font-weight: 900; margin-top: 4px; }
 
-    .grid { display: grid; gap: 14px; }
-    .grid-2 { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
-    .grid-3 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
-    .grid-4 { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-
-    /* PROFESSIONAL BOX MENU GRID */
-    .menu-box-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-    @media (min-width: 768px) {
-      .menu-box-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
-      .menu-box-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
-    }
-    .menu-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 20px 14px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 4px 14px rgba(15, 30, 46, 0.05);
-      transition: all 0.18s ease;
-    }
-    .menu-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 24px -6px rgba(14, 154, 132, 0.18);
-    }
-    .menu-card.active {
-      background: linear-gradient(145deg, #0F1E2E 0%, #16324A 100%);
-      border-color: #0E9A84;
-      color: #ffffff;
-      box-shadow: 0 12px 24px -6px rgba(15, 30, 46, 0.3);
-    }
-    .menu-card.active .menu-title { color: #ffffff; }
-    .menu-card.active .menu-desc { color: #CBD5E1; }
-    .menu-card.active .menu-icon-box {
-      background: rgba(14, 154, 132, 0.25);
-      color: #2DD4BF;
-    }
-    .menu-icon-box {
-      width: 52px;
-      height: 52px;
-      border-radius: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--primary-soft);
-      color: var(--primary);
-      transition: all 0.18s ease;
-    }
-    .menu-icon-box svg {
-      width: 26px;
-      height: 26px;
-      stroke-width: 2;
-    }
-    .menu-icon-box.blue { background: var(--blue-soft); color: var(--blue); }
-    .menu-icon-box.emerald { background: var(--emerald-soft); color: var(--emerald); }
-    .menu-icon-box.amber { background: var(--amber-soft); color: var(--amber); }
-    .menu-icon-box.navy { background: #E6EEF4; color: #0F1E2E; }
-    .menu-title { font-weight: 800; font-size: 14px; color: var(--text-main); line-height: 1.3; }
-    .menu-desc { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
-
-    .stat-box {
-      background: var(--bg-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .stat-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 20px; font-weight: 900; margin-top: 4px; color: var(--text-main); }
-
-    /* NAV TABS FOR OWNER/MANAGER */
-    .subnav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .subnav-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      color: #475569;
-    }
-    .subnav-btn.active { background: var(--bg-dark); color: #ffffff; border-color: var(--bg-dark); }
-
-    /* TABLE */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-    th { font-size: 11px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-soft); font-weight: 800; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-soft); }
     .text-right { text-align: right; }
     .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
     .badge-green { background: var(--emerald-soft); color: var(--emerald); }
-    .badge-red { background: var(--primary-soft); color: var(--primary); }
-    .badge-amber { background: var(--amber-soft); color: var(--amber); }
     .badge-blue { background: var(--blue-soft); color: var(--blue); }
 
-    /* POS LAYOUT */
-    .pos-layout { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; }
+    .pos-layout { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
     @media (max-width: 900px) { .pos-layout { grid-template-columns: 1fr; } }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
-      display: flex; align-items: center; justify-content: center;
-      padding: 16px; z-index: 100;
-    }
-    .modal-box {
-      background: #ffffff; border-radius: 20px; width: 100%; max-width: 560px;
-      max-height: 90vh; overflow-y: auto; padding: 20px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
-    }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+    .fab-catat { position: fixed; right: 18px; bottom: 78px; z-index: 45; background: #E57C17; color: #FFFFFF; font-weight: 800; font-size: 14px; padding: 13px 20px; border-radius: 999px; box-shadow: 0 12px 24px -6px rgba(229, 124, 23, 0.5); }
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; background: #FFFFFF; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px; }
+    .bnav-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; font-size: 11px; font-weight: 700; color: var(--text-muted); border-radius: 12px; }
+    .bnav-btn.active { color: var(--primary); background: var(--primary-soft); }
 
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #0f172a; color: #ffffff; padding: 11px 18px;
-      border-radius: 999px; font-size: 13px; font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.3); z-index: 200;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.62); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-box { background: #FFFFFF; border-radius: 22px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; padding: 20px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .toast { position: fixed; bottom: 132px; left: 50%; transform: translateX(-50%); background: #1F2937; color: #FFFFFF; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; z-index: 200; }
     .row-between { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
     .flex-gap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-
-    /* RECEIPT PRINT */
-    .receipt-preview {
-      font-family: "Courier New", monospace;
-      background: #fffdf7;
-      border: 1px dashed #94a3b8;
-      padding: 14px;
-      font-size: 12px;
-      line-height: 1.4;
-      white-space: pre-wrap;
-    }
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area { position: absolute; left: 0; top: 0; width: 100%; }
-    }
+    .receipt-preview { font-family: "Courier New", monospace; background: #FFFDF7; border: 1px dashed #94A3B8; padding: 14px; font-size: 12px; white-space: pre-wrap; }
+    @media print { body * { visibility: hidden; } #print-area, #print-area * { visibility: visible; } #print-area { position: absolute; left: 0; top: 0; width: 100%; } }
   </style>
 </head>
 <body>
-
-  <!-- ================= SPLASH SCREEN ================= -->
   <div id="app-splash">
     <img src="icon-192.png" alt="Kasify POS" class="splash-logo" onerror="this.style.display='none'" />
-    <div style="font-size:24px;font-weight:900;color:#FFFFFF;letter-spacing:0.06em;">KASIFY <span style="background:#0E9A84;color:#F5B335;font-size:12px;padding:3px 9px;border-radius:999px;vertical-align:middle;">POS</span></div>
-    <div style="font-size:12px;color:#94A3B8;margin-top:6px;">Menyiapkan sistem kasir...</div>
+    <div style="font-size:24px;font-weight:900;color:#FFFFFF;">Kasify POS</div>
+    <div style="font-size:12px;color:#E5DFD5;margin-top:4px;">Sistem Kasir & Multi-Cabang</div>
   </div>
 
-  <!-- ================= LOGIN SCREEN ================= -->
   <div id="login-screen">
     <div class="login-card">
-      <div class="login-logo-wrap">
-        <img src="icon-192.png" alt="Logo Kasify POS" class="login-logo-img" onerror="this.style.display='none'" />
-      </div>
+      <div class="login-logo-wrap"><img src="icon-192.png" alt="Kasify POS" class="login-logo-img" onerror="this.style.display='none'" /></div>
       <div class="login-head">
-        <div>
-          <span class="brand-badge">KASIFY POS</span>
-          <h1 class="login-title">Masuk Sistem Toko</h1>
-        </div>
+        <div><span class="brand-badge">KASIFY POS</span><h1 class="login-title">Masuk Sistem Toko</h1></div>
         <span id="login-cloud-status" class="cloud-pill">Lokal</span>
       </div>
-
       <div class="role-tabs">
         <button type="button" class="role-tab active" data-role="owner" onclick="switchLoginRole('owner')">Owner</button>
         <button type="button" class="role-tab" data-role="manager" onclick="switchLoginRole('manager')">Kepala Toko</button>
         <button type="button" class="role-tab" data-role="staff" onclick="switchLoginRole('staff')">Kasir / Staff</button>
       </div>
-
-      <!-- FORM OWNER (KODE OWNER SAJA) -->
       <form id="form-login-owner" onsubmit="handleOwnerLogin(event)">
-        <div class="form-group">
-          <label class="form-label" for="login-owner-code">Kode Owner</label>
-          <input id="login-owner-code" type="password" class="form-control" placeholder="Masukkan Kode Owner" required />
-        </div>
+        <div class="form-group"><label class="form-label" for="login-owner-code">Kode Owner</label><input id="login-owner-code" type="password" class="form-control" placeholder="Masukkan Kode Owner" required /></div>
         <button type="submit" class="btn btn-gold btn-block">Masuk Panel Owner</button>
-        <div style="margin-top: 10px; text-align: center;">
-          <button type="button" class="muted" style="text-decoration: underline;" onclick="openModal('modal-recover-owner')">Pemulihan Kode Owner</button>
-        </div>
+        <div style="margin-top:10px;text-align:center;"><button type="button" class="muted" style="text-decoration:underline;" onclick="openModal('modal-recover-owner')">Pemulihan Kode Owner</button></div>
       </form>
-
-      <!-- FORM KEPALA TOKO -->
       <form id="form-login-manager" class="hidden" onsubmit="handleManagerLogin(event)">
-        <div class="form-group">
-          <label class="form-label" for="login-manager-select">Kepala Toko</label>
-          <select id="login-manager-select" class="form-control" required onchange="onLoginAccountChange('manager')"></select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="login-manager-shift">Shift Kerja</label>
-          <select id="login-manager-shift" class="form-control" required onchange="manualLoginShiftTouched.manager = true">
-            <option value="Shift Pagi (07:00 - 15:00)">Shift Pagi (07:00 - 15:00)</option>
-            <option value="Shift Siang (15:00 - 23:00)">Shift Siang (15:00 - 23:00)</option>
-            <option value="Shift Malam (23:00 - 07:00)">Shift Malam (23:00 - 07:00)</option>
-            <option value="Full Shift">Full Shift</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="login-manager-pin">Password / PIN</label>
-          <input id="login-manager-pin" type="password" class="form-control" placeholder="Masukkan password/PIN" required />
-        </div>
+        <div class="form-group"><label class="form-label" for="login-manager-select">Kepala Toko</label><select id="login-manager-select" class="form-control" required onchange="onLoginAccountChange('manager')"></select></div>
+        <div class="form-group"><label class="form-label" for="login-manager-shift">Shift Kerja</label><select id="login-manager-shift" class="form-control" required><option value="Shift Pagi (07:00 - 15:00)">Shift Pagi (07:00 - 15:00)</option><option value="Shift Siang (15:00 - 23:00)">Shift Siang (15:00 - 23:00)</option><option value="Shift Malam (23:00 - 07:00)">Shift Malam (23:00 - 07:00)</option><option value="Full Shift">Full Shift</option></select></div>
+        <div class="form-group"><label class="form-label" for="login-manager-pin">Password / PIN</label><input id="login-manager-pin" type="password" class="form-control" required /></div>
         <button type="submit" class="btn btn-primary btn-block">Masuk Kepala Toko</button>
       </form>
-
-      <!-- FORM STAFF -->
       <form id="form-login-staff" class="hidden" onsubmit="handleStaffLogin(event)">
-        <div class="form-group">
-          <label class="form-label" for="login-staff-select">Kasir / Staff</label>
-          <select id="login-staff-select" class="form-control" required onchange="onLoginAccountChange('staff')"></select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="login-staff-shift">Shift Kerja</label>
-          <select id="login-staff-shift" class="form-control" required onchange="manualLoginShiftTouched.staff = true">
-            <option value="Shift Pagi (07:00 - 15:00)">Shift Pagi (07:00 - 15:00)</option>
-            <option value="Shift Siang (15:00 - 23:00)">Shift Siang (15:00 - 23:00)</option>
-            <option value="Shift Malam (23:00 - 07:00)">Shift Malam (23:00 - 07:00)</option>
-            <option value="Full Shift">Full Shift</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="login-staff-pin">Password / PIN</label>
-          <input id="login-staff-pin" type="password" class="form-control" placeholder="Masukkan password/PIN" required />
-        </div>
+        <div class="form-group"><label class="form-label" for="login-staff-select">Kasir / Staff</label><select id="login-staff-select" class="form-control" required onchange="onLoginAccountChange('staff')"></select></div>
+        <div class="form-group"><label class="form-label" for="login-staff-shift">Shift Kerja</label><select id="login-staff-shift" class="form-control" required><option value="Shift Pagi (07:00 - 15:00)">Shift Pagi (07:00 - 15:00)</option><option value="Shift Siang (15:00 - 23:00)">Shift Siang (15:00 - 23:00)</option><option value="Shift Malam (23:00 - 07:00)">Shift Malam (23:00 - 07:00)</option><option value="Full Shift">Full Shift</option></select></div>
+        <div class="form-group"><label class="form-label" for="login-staff-pin">Password / PIN</label><input id="login-staff-pin" type="password" class="form-control" required /></div>
         <button type="submit" class="btn btn-primary btn-block">Masuk Kasir</button>
       </form>
     </div>
   </div>
 
-  <!-- ================= MAIN APP ================= -->
   <div id="app-shell" class="hidden">
-    <header class="topbar">
-      <div class="topbar-inner">
-        <div class="topbar-left">
-          <span class="logo-pill">KASIFY</span>
-          <span id="hdr-role-badge" class="role-pill">KASIR / STAFF</span>
-          <span id="hdr-user-info" class="topbar-user"></span>
+    <header class="monefy-header">
+      <div class="monefy-header-inner">
+        <div>
+          <div class="brand-row">
+            <div class="brand-sq">KP</div>
+            <div><div style="font-size:18px;font-weight:900;line-height:1.1;">Kasify POS</div><div id="hdr-role-sub" class="muted" style="font-weight:700;"></div></div>
+          </div>
+          <div class="chip-row">
+            <span id="hdr-cloud-chip" class="info-chip">Lokal</span>
+            <span id="hdr-store-chip" class="info-chip"></span>
+            <span id="hdr-shift-chip" class="info-chip"></span>
+          </div>
         </div>
         <div class="flex-gap">
-          <span id="hdr-store-chip" class="store-chip"></span>
-          <button type="button" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.1);color:#fff;border-color:rgba(255,255,255,0.2);" id="btn-cloud-sync-now" onclick="syncToCloudManual()">Sync Cloud</button>
-          <button type="button" class="btn btn-primary btn-sm" onclick="logout()">Keluar</button>
+          <span id="hdr-user-pill" class="user-pill">Owner</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="syncToCloudManual()">Sync</button>
+          <button type="button" class="btn btn-dark btn-sm" onclick="logout()">Keluar</button>
         </div>
       </div>
     </header>
 
     <main class="container">
-      <!-- STAFF VIEW -->
-      <div id="view-staff" class="hidden">
-        <div id="staff-home">
-          <div class="card">
-            <div class="row-between">
-              <div>
-                <div class="muted" style="font-weight:800;">RUANG KERJA KASIR / SHIFT</div>
-                <h2 id="staff-store-title" class="section-title" style="margin:4px 0;"></h2>
-              </div>
-              <div style="text-align:right;">
-                <div class="muted">Kasir & Shift Aktif</div>
-                <div id="staff-active-name" style="font-weight:800;"></div>
-                <span id="staff-active-shift" class="badge badge-green"></span>
-              </div>
-            </div>
-          </div>
+      <section class="date-banner">
+        <div class="date-banner-top">
+          <div><div class="banner-brand">Kasify POS</div><div id="banner-greeting" class="banner-greet">Selamat datang</div></div>
+          <div><div id="banner-clock" class="banner-clock">--:--</div><div id="banner-short-date" class="banner-subclock">---</div></div>
+        </div>
+        <div class="date-banner-footer">
+          <div>📍 <span id="banner-address">Yeh Biu, Buleleng, Bali</span></div>
+          <div id="banner-full-date">Sabtu, 19 Desember 2026</div>
+        </div>
+      </section>
 
-          <h3 class="section-title">Menu Utama Staff</h3>
-          <div class="menu-box-grid cols-3">
-            <button type="button" class="menu-card" onclick="openStaffSection('pos')">
-              <div class="menu-icon-box emerald">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-              </div>
-              <div class="menu-title">Kasir</div>
-              <div class="menu-desc">Transaksi, daftar barang, batch ED & cetak struk</div>
-            </button>
-            <button type="button" class="menu-card" onclick="openStaffSection('shift-report')">
-              <div class="menu-icon-box blue">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
-              </div>
-              <div class="menu-title">Laporan Shift</div>
-              <div class="menu-desc">Rekap tunai/QRIS, setoran & cetak ulang struk</div>
-            </button>
-            <button type="button" class="menu-card" onclick="openStaffSection('expense')">
-              <div class="menu-icon-box amber">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><path d="M7 15h.01M11 15h2"/></svg>
-              </div>
-              <div class="menu-title">Pengeluaran Toko</div>
-              <div class="menu-desc">Catat ATK, listrik & biaya operasional laci</div>
-            </button>
+      <div id="view-staff" class="hidden">
+        <div id="staff-menu-screen">
+          <div class="monefy-section-head"><span class="monefy-section-title">MENU KASIR / STAFF</span><button type="button" class="monefy-link" onclick="openStaffSection('pos')">Buka Kasir ›</button></div>
+          <div class="monefy-grid">
+            <button type="button" class="monefy-tile" onclick="openStaffSection('pos')"><div class="monefy-sq sq-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div><div class="monefy-label">Kasir (POS)</div><div class="monefy-sub">Transaksi FEFO & struk</div></button>
+            <button type="button" class="monefy-tile" onclick="openProductPicker()"><div class="monefy-sq sq-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="monefy-label">Daftar Barang</div><div class="monefy-sub">Cek harga & batch ED</div></button>
+            <button type="button" class="monefy-tile" onclick="openStaffSection('shift-report')"><div class="monefy-sq sq-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></div><div class="monefy-label">Laporan Shift</div><div class="monefy-sub">Tunai, QRIS & setoran</div></button>
+            <button type="button" class="monefy-tile" onclick="openStaffSection('expense')"><div class="monefy-sq sq-rust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div><div class="monefy-label">Pengeluaran</div><div class="monefy-sub">ATK, listrik & kas laci</div></button>
           </div>
         </div>
-
         <div id="staff-pos" class="hidden">
-          <div class="row-between" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openStaffSection('home')">← Kembali ke Menu Staff</button>
-            <button type="button" class="btn btn-blue btn-sm" onclick="openProductPicker()">Daftar Barang (F2)</button>
-          </div>
+          <div class="row-between" style="margin-bottom:12px;"><button type="button" class="btn btn-outline btn-sm" onclick="openStaffSection('menu')">← Kembali ke Menu</button><button type="button" class="btn btn-blue btn-sm" onclick="openProductPicker()">Daftar Barang</button></div>
           <div class="pos-layout">
             <div class="card">
-              <div class="row-between" style="margin-bottom:10px;">
-                <h3 class="sub-title" style="margin:0;">Keranjang Transaksi (Sistem FEFO)</h3>
-                <span class="muted">Otomatis jual stok ED terdekat</span>
-              </div>
-              <div class="flex-gap" style="margin-bottom:12px;">
-                <input id="pos-search-input" type="text" class="form-control" style="flex:1;" placeholder="Cari nama / kode SKU barang lalu tekan Enter..." onkeydown="if(event.key==='Enter'){event.preventDefault();quickAddByQuery();}" />
-                <button type="button" class="btn btn-dark" onclick="quickAddByQuery()">Tambah</button>
-              </div>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Barang</th>
-                      <th>Batch / ED</th>
-                      <th class="text-right">Harga</th>
-                      <th class="text-right">Qty</th>
-                      <th class="text-right">Subtotal</th>
-                      <th></th>
-                    </tr>
-                  </thead>
-                  <tbody id="pos-cart-body"></tbody>
-                </table>
-              </div>
+              <div class="flex-gap" style="margin-bottom:12px;"><input id="pos-search-input" type="text" class="form-control" style="flex:1;" placeholder="Cari SKU / nama barang lalu Enter..." onkeydown="handlePosSearchKey(event)" /><button type="button" class="btn btn-dark" onclick="quickAddByQuery()">Tambah</button></div>
+              <div class="table-wrap"><table><thead><tr><th>Barang</th><th>Batch / ED</th><th class="text-right">Harga</th><th class="text-right">Qty</th><th class="text-right">Subtotal</th><th></th></tr></thead><tbody id="pos-cart-body"></tbody></table></div>
             </div>
-
             <div class="card">
               <h3 class="sub-title">Pembayaran</h3>
-              <div class="stat-box" style="margin-bottom:12px;">
-                <div class="stat-label">Total Tagihan</div>
-                <div id="pos-total-display" class="stat-value">Rp 0</div>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Metode Pembayaran</label>
-                <select id="pos-pay-method" class="form-control" onchange="togglePayMethod()">
-                  <option value="Tunai">Tunai</option>
-                  <option value="QRIS">QRIS</option>
-                </select>
-              </div>
-              <div id="pos-cash-group" class="form-group">
-                <label class="form-label">Uang Diterima (Rp)</label>
-                <input id="pos-cash-input" type="number" class="form-control" value="0" onfocus="this.select()" oninput="updateChangeDisplay()" onkeydown="if(event.key==='Enter'){event.preventDefault();completeSale();}" />
-                <div class="row-between" style="margin-top:8px;">
-                  <span class="muted">Kembalian:</span>
-                  <strong id="pos-change-display">Rp 0</strong>
-                </div>
-              </div>
+              <div class="stat-box" style="margin-bottom:12px;"><div class="stat-label">Total Tagihan</div><div id="pos-total-display" class="stat-value">Rp 0</div></div>
+              <div class="form-group"><label class="form-label">Metode</label><select id="pos-pay-method" class="form-control" onchange="togglePayMethod()"><option value="Tunai">Tunai</option><option value="QRIS">QRIS</option></select></div>
+              <div id="pos-cash-group" class="form-group"><label class="form-label">Uang Diterima</label><input id="pos-cash-input" type="number" class="form-control" value="0" oninput="updateChangeDisplay()" /><div class="row-between" style="margin-top:6px;"><span class="muted">Kembalian</span><strong id="pos-change-display">Rp 0</strong></div></div>
               <button type="button" class="btn btn-emerald btn-block" onclick="completeSale()">Selesaikan & Cetak Struk</button>
             </div>
           </div>
         </div>
-
         <div id="staff-shift-report" class="hidden">
-          <div class="row-between" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openStaffSection('home')">← Kembali ke Menu Staff</button>
-            <button type="button" class="btn btn-dark btn-sm" onclick="printShiftSummary()">Cetak Tutup Shift</button>
-          </div>
+          <div class="row-between" style="margin-bottom:12px;"><button type="button" class="btn btn-outline btn-sm" onclick="openStaffSection('menu')">← Kembali ke Menu</button><button type="button" class="btn btn-dark btn-sm" onclick="printShiftSummary()">Cetak Tutup Shift</button></div>
           <div class="grid grid-4" style="margin-bottom:14px;">
-            <div class="stat-box"><div class="stat-label">Penjualan Tunai</div><div id="sr-cash" class="stat-value">Rp 0</div></div>
-            <div class="stat-box"><div class="stat-label">Penjualan QRIS</div><div id="sr-qris" class="stat-value">Rp 0</div></div>
-            <div class="stat-box"><div class="stat-label">Pengeluaran Laci</div><div id="sr-exp" class="stat-value">Rp 0</div></div>
-            <div class="stat-box"><div class="stat-label">Setoran Tunai Bersih</div><div id="sr-net" class="stat-value" style="color:var(--emerald);">Rp 0</div></div>
+            <div class="stat-box"><div class="stat-label">Tunai</div><div id="sr-cash" class="stat-value">Rp 0</div></div>
+            <div class="stat-box"><div class="stat-label">QRIS</div><div id="sr-qris" class="stat-value">Rp 0</div></div>
+            <div class="stat-box"><div class="stat-label">Pengeluaran</div><div id="sr-exp" class="stat-value">Rp 0</div></div>
+            <div class="stat-box"><div class="stat-label">Setoran Bersih</div><div id="sr-net" class="stat-value" style="color:var(--emerald);">Rp 0</div></div>
           </div>
-          <div class="card">
-            <h3 class="sub-title">Riwayat Transaksi Shift Ini</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>No. Nota</th><th>Waktu</th><th>Metode</th><th class="text-right">Total</th><th>Aksi</th></tr></thead>
-                <tbody id="sr-tx-body"></tbody>
-              </table>
-            </div>
-          </div>
+          <div class="card"><div class="table-wrap"><table><thead><tr><th>Nota</th><th>Waktu</th><th>Metode</th><th class="text-right">Total</th><th>Aksi</th></tr></thead><tbody id="sr-tx-body"></tbody></table></div></div>
         </div>
-
         <div id="staff-expense" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openStaffSection('home')">← Kembali ke Menu Staff</button>
-          <div class="card" style="max-width:540px;">
-            <h3 class="sub-title">Catat Pembelian ATK / Listrik / Operasional Laci</h3>
-            <form onsubmit="handleAddExpense(event, 'staff')">
-              <div class="form-group">
-                <label class="form-label">Kategori</label>
-                <select id="exp-cat-staff" class="form-control">
-                  <option value="ATK Toko">ATK Toko</option>
-                  <option value="Listrik / Air">Listrik / Air</option>
-                  <option value="Kebersihan / Kresek">Kebersihan / Kresek</option>
-                  <option value="Lain-lain">Lain-lain</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Keterangan</label>
-                <input id="exp-desc-staff" type="text" class="form-control" placeholder="Contoh: Beli kertas thermal / token listrik" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Nominal (Rp)</label>
-                <input id="exp-amt-staff" type="number" min="1" class="form-control" required />
-              </div>
-              <button type="submit" class="btn btn-primary">Simpan Pengeluaran</button>
-            </form>
-          </div>
+          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openStaffSection('menu')">← Kembali ke Menu</button>
+          <div class="card" style="max-width:520px;"><h3 class="sub-title">Catat Pengeluaran Toko</h3><form onsubmit="handleAddExpense(event)"><div class="form-group"><label class="form-label">Kategori</label><select id="exp-cat-staff" class="form-control"><option value="ATK Toko">ATK Toko</option><option value="Listrik / Air">Listrik / Air</option><option value="Kebersihan">Kebersihan</option></select></div><div class="form-group"><label class="form-label">Keterangan</label><input id="exp-desc-staff" class="form-control" required /></div><div class="form-group"><label class="form-label">Nominal (Rp)</label><input id="exp-amt-staff" type="number" min="1" class="form-control" required /></div><button type="submit" class="btn btn-primary">Simpan</button></form></div>
         </div>
       </div>
 
-      <!-- MANAGER (KEPALA TOKO) VIEW -->
       <div id="view-manager" class="hidden">
         <div id="mgr-menu-screen">
-          <div class="row-between" style="margin-bottom:12px;">
-            <h2 class="section-title" style="margin:0;">Menu Kepala Toko</h2>
-            <span id="mgr-store-badge" class="badge badge-blue"></span>
-          </div>
-          <div class="menu-box-grid cols-3">
-            <button type="button" class="menu-card" onclick="openManagerSection('receiving')">
-              <div class="menu-icon-box emerald">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
-              </div>
-              <div class="menu-title">Barang Datang</div>
-              <div class="menu-desc">Stok masuk & batch ED</div>
-            </button>
-            <button type="button" class="menu-card" onclick="requestOpnameAccess('manager')">
-              <div class="menu-icon-box blue">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-              </div>
-              <div class="menu-title">Stok Opname</div>
-              <div class="menu-desc">Butuh kode dari Owner</div>
-            </button>
-            <button type="button" class="menu-card" onclick="openManagerSection('staff')">
-              <div class="menu-icon-box amber">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              </div>
-              <div class="menu-title">Kelola Staff</div>
-              <div class="menu-desc">Akun, shift & password</div>
-            </button>
+          <div class="monefy-section-head"><span class="monefy-section-title">MENU KEPALA TOKO</span><span id="mgr-store-badge" class="badge badge-blue"></span></div>
+          <div class="monefy-grid">
+            <button type="button" class="monefy-tile" onclick="openManagerSection('receiving')"><div class="monefy-sq sq-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="monefy-label">Barang Datang</div><div class="monefy-sub">Stok masuk & batch ED</div></button>
+            <button type="button" class="monefy-tile" onclick="requestOpnameAccess('manager')"><div class="monefy-sq sq-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="monefy-label">Stok Opname</div><div class="monefy-sub">Wajib kode Owner</div></button>
+            <button type="button" class="monefy-tile" onclick="openManagerSection('staff')"><div class="monefy-sq sq-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div class="monefy-label">Kelola Staff</div><div class="monefy-sub">Shift & password</div></button>
           </div>
         </div>
-
-        <div id="mgr-tab-receiving" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openManagerSection('menu')">← Kembali ke Menu</button>
-          <div class="card">
-            <h3 class="sub-title">Input Barang Datang</h3>
-            <form onsubmit="handleReceiveStock(event, 'manager')" class="grid grid-3">
-              <div class="form-group">
-                <label class="form-label">Pilih Barang</label>
-                <select id="mgr-rcv-sku" class="form-control" required></select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Jumlah Masuk (Qty)</label>
-                <input id="mgr-rcv-qty" type="number" min="1" class="form-control" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Harga Beli Satuan + PPN (Rp)</label>
-                <input id="mgr-rcv-cost" type="number" min="1" class="form-control" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label">No. Batch</label>
-                <input id="mgr-rcv-batch" type="text" class="form-control" placeholder="B-2026-01" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Tanggal Expired</label>
-                <input id="mgr-rcv-exp" type="date" class="form-control" required />
-              </div>
-              <div class="form-group" style="display:flex;align-items:flex-end;">
-                <button type="submit" class="btn btn-emerald btn-block">Simpan Stok Masuk</button>
-              </div>
-            </form>
-          </div>
-          <div class="card">
-            <h3 class="sub-title">Daftar Stok & Batch Toko Ini</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>SKU</th><th>Nama Barang</th><th>Batch / ED</th><th class="text-right">Stok</th><th class="text-right">Harga Jual</th></tr></thead>
-                <tbody id="mgr-stock-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="mgr-tab-opname" class="hidden">
-          <div class="row-between" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openManagerSection('menu')">← Kembali ke Menu</button>
-            <button type="button" class="btn btn-primary btn-sm" onclick="submitOpname()">Kirim Hasil Opname ke Owner</button>
-          </div>
-          <div class="card">
-            <h3 class="sub-title">Stok Opname Bulanan</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>SKU</th><th>Nama Barang</th><th class="text-right">Stok Sistem</th><th class="text-right">Stok Fisik</th><th class="text-right">Selisih</th></tr></thead>
-                <tbody id="mgr-opname-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="mgr-tab-staff" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openManagerSection('menu')">← Kembali ke Menu</button>
-          <div class="card">
-            <h3 class="sub-title">Tambah Staff Baru (Khusus Toko Ini)</h3>
-            <form onsubmit="handleAddStaffByManager(event)" class="grid grid-3">
-              <div class="form-group">
-                <label class="form-label">Nama Staff</label>
-                <input id="mgr-new-staff-name" type="text" class="form-control" required />
-              </div>
-              <div class="form-group">
-                <label class="form-label">Shift Default</label>
-                <select id="mgr-new-staff-shift" class="form-control">
-                  <option value="Shift Pagi (07:00 - 15:00)">Shift Pagi (07:00 - 15:00)</option>
-                  <option value="Shift Siang (15:00 - 23:00)">Shift Siang (15:00 - 23:00)</option>
-                  <option value="Shift Malam (23:00 - 07:00)">Shift Malam (23:00 - 07:00)</option>
-                  <option value="Full Shift">Full Shift</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Password / PIN</label>
-                <input id="mgr-new-staff-pin" type="password" class="form-control" required />
-              </div>
-              <div style="grid-column:1/-1;">
-                <button type="submit" class="btn btn-emerald">+ Tambah Staff</button>
-              </div>
-            </form>
-          </div>
-          <div class="card">
-            <h3 class="sub-title">Daftar Staff Toko Ini</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>Nama</th><th>Shift Default</th><th>Password / PIN</th><th>Status</th><th>Aksi</th></tr></thead>
-                <tbody id="mgr-staff-list-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
+        <div id="mgr-tab-receiving" class="hidden"><button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openManagerSection('menu')">← Kembali ke Menu</button><div class="card"><h3 class="sub-title">Input Barang Datang</h3><form onsubmit="handleReceiveStock(event)" class="grid grid-3"><div class="form-group"><label class="form-label">Barang</label><select id="mgr-rcv-sku" class="form-control" required></select></div><div class="form-group"><label class="form-label">Qty</label><input id="mgr-rcv-qty" type="number" min="1" class="form-control" required /></div><div class="form-group"><label class="form-label">HPP + PPN</label><input id="mgr-rcv-cost" type="number" min="1" class="form-control" required /></div><div class="form-group"><label class="form-label">No. Batch</label><input id="mgr-rcv-batch" class="form-control" required /></div><div class="form-group"><label class="form-label">Expired</label><input id="mgr-rcv-exp" type="date" class="form-control" required /></div><div class="form-group" style="display:flex;align-items:flex-end;"><button type="submit" class="btn btn-emerald btn-block">Simpan</button></div></form></div><div class="card"><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Nama</th><th>Batch / ED</th><th class="text-right">Stok</th><th class="text-right">Harga Jual</th></tr></thead><tbody id="mgr-stock-body"></tbody></table></div></div></div>
+        <div id="mgr-tab-opname" class="hidden"><div class="row-between" style="margin-bottom:12px;"><button type="button" class="btn btn-outline btn-sm" onclick="openManagerSection('menu')">← Kembali ke Menu</button><button type="button" class="btn btn-primary btn-sm" onclick="submitOpname()">Kirim Opname ke Owner</button></div><div class="card"><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Nama</th><th class="text-right">Sistem</th><th class="text-right">Fisik</th><th class="text-right">Selisih</th></tr></thead><tbody id="mgr-opname-body"></tbody></table></div></div></div>
+        <div id="mgr-tab-staff" class="hidden"><button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openManagerSection('menu')">← Kembali ke Menu</button><div class="card"><h3 class="sub-title">Tambah Staff Cabang</h3><form onsubmit="handleAddStaffByManager(event)" class="grid grid-3"><div class="form-group"><label class="form-label">Nama</label><input id="mgr-new-staff-name" class="form-control" required /></div><div class="form-group"><label class="form-label">Shift</label><select id="mgr-new-staff-shift" class="form-control"><option value="Shift Pagi (07:00 - 15:00)">Shift Pagi</option><option value="Shift Siang (15:00 - 23:00)">Shift Siang</option><option value="Shift Malam (23:00 - 07:00)">Shift Malam</option></select></div><div class="form-group"><label class="form-label">Password / PIN</label><input id="mgr-new-staff-pin" type="password" class="form-control" required /></div><div style="grid-column:1/-1;"><button type="submit" class="btn btn-emerald">+ Tambah Staff</button></div></form></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Shift</th><th>PIN</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="mgr-staff-list-body"></tbody></table></div></div></div>
       </div>
 
-      <!-- OWNER VIEW -->
       <div id="view-owner" class="hidden">
         <div id="own-menu-screen">
-          <div class="row-between" style="margin-bottom:12px;">
-            <h2 class="section-title" style="margin:0;">Menu Owner</h2>
-            <button type="button" class="btn btn-gold btn-sm" onclick="openOwnerSettingsModal()">Password, Kode Opname & Akun</button>
-          </div>
-          <div class="menu-box-grid cols-4">
-            <button type="button" class="menu-card" onclick="openOwnerSection('dashboard')">
-              <div class="menu-icon-box emerald">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              </div>
-              <div class="menu-title">Ringkasan Keuangan</div>
-              <div class="menu-desc">Omzet, laba & PPh</div>
-            </button>
-            <button type="button" class="menu-card" onclick="openOwnerSection('stores')">
-              <div class="menu-icon-box blue">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-              </div>
-              <div class="menu-title">Cabang & Margin</div>
-              <div class="menu-desc">Toko & target margin</div>
-            </button>
-            <button type="button" class="menu-card" onclick="openOwnerSection('catalog')">
-              <div class="menu-icon-box amber">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-              </div>
-              <div class="menu-title">Katalog & Barang</div>
-              <div class="menu-desc">Master SKU & JSON</div>
-            </button>
-            <button type="button" class="menu-card" onclick="openOwnerSection('opname')">
-              <div class="menu-icon-box navy">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M9 14l2 2 4-4"/></svg>
-              </div>
-              <div class="menu-title">Stok Opname</div>
-              <div class="menu-desc">Audit & kode akses</div>
-            </button>
+          <div class="monefy-section-head"><span class="monefy-section-title">MENU KASIFY POS (OWNER)</span><button type="button" class="monefy-link" onclick="openOwnerSettingsModal()">Atur Menu & Akun ›</button></div>
+          <div class="monefy-grid">
+            <button type="button" class="monefy-tile" onclick="openOwnerSection('dashboard')"><div class="monefy-sq sq-gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="monefy-label">Keuangan</div><div class="monefy-sub">Omzet, laba & PPh</div></button>
+            <button type="button" class="monefy-tile" onclick="openOwnerSection('stores')"><div class="monefy-sq sq-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="monefy-label">Cabang</div><div class="monefy-sub">Toko & margin</div></button>
+            <button type="button" class="monefy-tile" onclick="openOwnerSection('catalog')"><div class="monefy-sq sq-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/></svg></div><div class="monefy-label">Katalog</div><div class="monefy-sub">Master SKU & JSON</div></button>
+            <button type="button" class="monefy-tile" onclick="openOwnerSection('opname')"><div class="monefy-sq sq-indigo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div><div class="monefy-label">Stok Opname</div><div class="monefy-sub">Audit & kode akses</div></button>
+            <button type="button" class="monefy-tile" onclick="openOwnerSettingsModal()"><div class="monefy-sq sq-sage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33"/></svg></div><div class="monefy-label">Pengaturan</div><div class="monefy-sub">Sandi, kode & akun</div></button>
           </div>
         </div>
-
-        <div id="own-tab-dashboard" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openOwnerSection('menu')">← Kembali ke Menu</button>
-          <div class="grid grid-4" style="margin-bottom:14px;">
-            <div class="stat-box"><div class="stat-label">Omzet Total</div><div id="own-kpi-sales" class="stat-value">Rp 0</div></div>
-            <div class="stat-box"><div class="stat-label">Estimasi Laba Kotor</div><div id="own-kpi-gross" class="stat-value" style="color:var(--emerald);">Rp 0</div></div>
-            <div class="stat-box"><div class="stat-label">Pengeluaran</div><div id="own-kpi-exp" class="stat-value" style="color:var(--primary);">Rp 0</div></div>
-            <div class="stat-box"><div class="stat-label">Estimasi PPh (0,5%)</div><div id="own-kpi-tax" class="stat-value" style="color:var(--blue);">Rp 0</div></div>
-          </div>
-          <div class="card">
-            <h3 class="sub-title">Laporan Transaksi Lintas Cabang</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>No. Nota</th><th>Toko</th><th>Kasir / Shift</th><th>Metode</th><th class="text-right">Total</th><th class="text-right">Laba</th></tr></thead>
-                <tbody id="own-tx-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="own-tab-stores" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openOwnerSection('menu')">← Kembali ke Menu</button>
-          <div class="card">
-            <h3 class="sub-title">Tambah Toko / Cabang Baru</h3>
-            <form onsubmit="handleAddStore(event)" class="grid grid-3">
-              <div class="form-group"><label class="form-label">ID Toko</label><input id="own-new-store-id" class="form-control" placeholder="STR-003" required /></div>
-              <div class="form-group"><label class="form-label">Nama Toko</label><input id="own-new-store-name" class="form-control" placeholder="Toko Barat" required /></div>
-              <div class="form-group"><label class="form-label">Target Margin (%)</label><input id="own-new-store-margin" type="number" min="1" max="300" class="form-control" value="25" required /></div>
-              <div style="grid-column:1/-1;"><button type="submit" class="btn btn-emerald">+ Tambah Cabang</button></div>
-            </form>
-          </div>
-          <div class="card">
-            <h3 class="sub-title">Daftar Cabang & Target Margin</h3>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>ID Toko</th><th>Nama Cabang</th><th class="text-right">Target Margin (%)</th><th>Aksi</th></tr></thead>
-                <tbody id="own-stores-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="own-tab-catalog" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openOwnerSection('menu')">← Kembali ke Menu</button>
-          <div class="card">
-            <div class="row-between" style="margin-bottom:12px;">
-              <h3 class="sub-title" style="margin:0;">Katalog Master Barang</h3>
-              <div class="flex-gap">
-                <button type="button" class="btn btn-blue btn-sm" onclick="exportCatalogZeroStock()">Ekspor JSON</button>
-                <label class="btn btn-outline btn-sm" style="cursor:pointer;">
-                  Impor JSON
-                  <input type="file" accept=".json" class="hidden" onchange="importCatalogJson(event)" />
-                </label>
-              </div>
-            </div>
-            <form onsubmit="handleAddProductOwner(event)" class="grid grid-4" style="margin-bottom:14px;">
-              <input id="own-prod-sku" class="form-control" placeholder="SKU (BRG-010)" required />
-              <input id="own-prod-name" class="form-control" placeholder="Nama Barang" required />
-              <input id="own-prod-cost" type="number" class="form-control" placeholder="HPP (Rp)" required />
-              <button type="submit" class="btn btn-emerald">+ Tambah Barang</button>
-            </form>
-            <div class="table-wrap">
-              <table>
-                <thead><tr><th>SKU</th><th>Nama Barang</th><th class="text-right">HPP</th><th class="text-right">Total Stok</th></tr></thead>
-                <tbody id="own-catalog-body"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        <div id="own-tab-opname" class="hidden">
-          <div class="row-between" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-outline btn-sm" onclick="openOwnerSection('menu')">← Kembali ke Menu</button>
-            <button type="button" class="btn btn-gold btn-sm" onclick="openOwnerSettingsModal()">Atur Kode Stok Opname</button>
-          </div>
-          <div class="card">
-            <div class="row-between" style="margin-bottom:10px;">
-              <h3 class="sub-title" style="margin:0;">Audit Stok Opname</h3>
-              <span class="badge badge-blue">Kode Aktif: <strong id="own-opname-code-display" style="margin-left:4px;"></strong></span>
-            </div>
-            <div id="own-opname-list"></div>
-          </div>
-        </div>
+        <div id="own-tab-dashboard" class="hidden"><button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openOwnerSection('menu')">← Kembali ke Menu</button><div class="grid grid-4" style="margin-bottom:14px;"><div class="stat-box"><div class="stat-label">Omzet</div><div id="own-kpi-sales" class="stat-value">Rp 0</div></div><div class="stat-box"><div class="stat-label">Laba Kotor</div><div id="own-kpi-gross" class="stat-value" style="color:var(--emerald);">Rp 0</div></div><div class="stat-box"><div class="stat-label">Pengeluaran</div><div id="own-kpi-exp" class="stat-value">Rp 0</div></div><div class="stat-box"><div class="stat-label">PPh 0,5%</div><div id="own-kpi-tax" class="stat-value">Rp 0</div></div></div><div class="card"><div class="table-wrap"><table><thead><tr><th>Nota</th><th>Toko</th><th>Kasir</th><th>Metode</th><th class="text-right">Total</th><th class="text-right">Laba</th></tr></thead><tbody id="own-tx-body"></tbody></table></div></div></div>
+        <div id="own-tab-stores" class="hidden"><button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openOwnerSection('menu')">← Kembali ke Menu</button><div class="card"><form onsubmit="handleAddStore(event)" class="grid grid-3"><div class="form-group"><label class="form-label">ID Toko</label><input id="own-new-store-id" class="form-control" placeholder="STR-002" required /></div><div class="form-group"><label class="form-label">Nama Toko</label><input id="own-new-store-name" class="form-control" placeholder="Cabang 2" required /></div><div class="form-group"><label class="form-label">Margin (%)</label><input id="own-new-store-margin" type="number" value="25" class="form-control" required /></div><div style="grid-column:1/-1;"><button type="submit" class="btn btn-emerald">+ Tambah Cabang</button></div></form></div><div class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama</th><th class="text-right">Margin</th><th>Status</th></tr></thead><tbody id="own-stores-body"></tbody></table></div></div></div>
+        <div id="own-tab-catalog" class="hidden"><button type="button" class="btn btn-outline btn-sm" style="margin-bottom:12px;" onclick="openOwnerSection('menu')">← Kembali ke Menu</button><div class="card"><div class="row-between" style="margin-bottom:12px;"><h3 class="sub-title" style="margin:0;">Katalog Master</h3><div class="flex-gap"><button type="button" class="btn btn-blue btn-sm" onclick="exportCatalogZeroStock()">Ekspor JSON</button><label class="btn btn-outline btn-sm" style="cursor:pointer;">Impor JSON<input type="file" accept=".json" class="hidden" onchange="importCatalogJson(event)" /></label></div></div><form onsubmit="handleAddProductOwner(event)" class="grid grid-4" style="margin-bottom:12px;"><input id="own-prod-sku" class="form-control" placeholder="SKU" required /><input id="own-prod-name" class="form-control" placeholder="Nama Barang" required /><input id="own-prod-cost" type="number" class="form-control" placeholder="HPP" required /><button type="submit" class="btn btn-emerald">+ Tambah</button></form><div class="table-wrap"><table><thead><tr><th>SKU</th><th>Nama</th><th class="text-right">HPP</th><th class="text-right">Stok</th></tr></thead><tbody id="own-catalog-body"></tbody></table></div></div></div>
+        <div id="own-tab-opname" class="hidden"><div class="row-between" style="margin-bottom:12px;"><button type="button" class="btn btn-outline btn-sm" onclick="openOwnerSection('menu')">← Kembali ke Menu</button><button type="button" class="btn btn-gold btn-sm" onclick="openOwnerSettingsModal()">Atur Kode Opname</button></div><div class="card"><div class="row-between" style="margin-bottom:10px;"><h3 class="sub-title" style="margin:0;">Audit Stok Opname</h3><span class="badge badge-blue">Kode: <strong id="own-opname-code-display"></strong></span></div><div id="own-opname-list"></div></div></div>
       </div>
     </main>
+
+    <button type="button" class="fab-catat" onclick="handleQuickFab()">+ Catat Cepat</button>
+    <nav class="bottom-nav">
+      <button type="button" id="bnav-home" class="bnav-btn active" onclick="goHomeMenu()"><span>🏠</span><span>Beranda</span></button>
+      <button type="button" id="bnav-pos" class="bnav-btn" onclick="goQuickAction('pos')"><span>🛒</span><span>Kasir</span></button>
+      <button type="button" id="bnav-opname" class="bnav-btn" onclick="goQuickAction('opname')"><span>📋</span><span>Opname</span></button>
+      <button type="button" id="bnav-settings" class="bnav-btn" onclick="goQuickAction('settings')"><span>⚙️</span><span>Pengaturan</span></button>
+    </nav>
   </div>
 
-  <!-- MODAL: KODE STOK OPNAME (KEPALA TOKO) -->
-  <div id="modal-opname-code" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:400px;">
-      <div class="modal-head">
-        <h3 class="sub-title" style="margin:0;">Kode Akses Stok Opname</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-opname-code')">Tutup</button>
-      </div>
-      <form onsubmit="verifyOpnameCode(event)">
-        <div class="form-group">
-          <label class="form-label">Masukkan Kode Stok Opname dari Owner</label>
-          <input id="opname-access-input" type="password" class="form-control" placeholder="Kode Stok Opname" required />
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Buka Stok Opname</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: PRODUCT PICKER -->
-  <div id="modal-picker" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-head">
-        <h3 class="sub-title" style="margin:0;">Pilih Barang (Stok Aktif Toko)</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-picker')">Tutup</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>SKU / Nama</th><th>Batch ED Terdekat</th><th class="text-right">Harga</th><th class="text-right">Stok</th><th></th></tr></thead>
-          <tbody id="picker-body"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: RECEIPT -->
-  <div id="modal-receipt" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:380px;">
-      <div class="modal-head">
-        <h3 class="sub-title" style="margin:0;">Struk Transaksi</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-receipt')">Tutup</button>
-      </div>
-      <div id="print-area" class="receipt-preview"></div>
-      <div class="flex-gap" style="margin-top:12px;">
-        <button type="button" class="btn btn-dark btn-block" onclick="window.print()">Cetak Struk</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: OWNER RECOVERY -->
-  <div id="modal-recover-owner" class="modal-backdrop hidden">
-    <div class="modal-box" style="max-width:400px;">
-      <div class="modal-head">
-        <h3 class="sub-title" style="margin:0;">Pemulihan PIN Owner</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-recover-owner')">Tutup</button>
-      </div>
-      <form onsubmit="handleOwnerRecover(event)">
-        <div class="form-group">
-          <label class="form-label">Master Recovery Code</label>
-          <input id="rec-code" type="text" class="form-control" placeholder="PULIH-2026" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">PIN Owner Baru</label>
-          <input id="rec-new-pin" type="password" inputmode="numeric" class="form-control" required />
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Reset PIN Owner</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL: OWNER SETTINGS & CLOUD -->
+  <div id="modal-opname-code" class="modal-backdrop hidden"><div class="modal-box" style="max-width:400px;"><div class="modal-head"><h3 class="sub-title" style="margin:0;">Kode Akses Stok Opname</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-opname-code')">Tutup</button></div><form onsubmit="verifyOpnameCode(event)"><div class="form-group"><label class="form-label">Kode dari Owner</label><input id="opname-access-input" type="password" class="form-control" required /></div><button type="submit" class="btn btn-primary btn-block">Buka Stok Opname</button></form></div></div>
+  <div id="modal-picker" class="modal-backdrop hidden"><div class="modal-box"><div class="modal-head"><h3 class="sub-title" style="margin:0;">Daftar Barang</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-picker')">Tutup</button></div><div class="table-wrap"><table><thead><tr><th>Barang</th><th>Batch ED</th><th class="text-right">Harga</th><th class="text-right">Stok</th><th></th></tr></thead><tbody id="picker-body"></tbody></table></div></div></div>
+  <div id="modal-receipt" class="modal-backdrop hidden"><div class="modal-box" style="max-width:380px;"><div class="modal-head"><h3 class="sub-title" style="margin:0;">Struk</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-receipt')">Tutup</button></div><div id="print-area" class="receipt-preview"></div><button type="button" class="btn btn-dark btn-block" style="margin-top:10px;" onclick="window.print()">Cetak</button></div></div>
+  <div id="modal-recover-owner" class="modal-backdrop hidden"><div class="modal-box" style="max-width:400px;"><div class="modal-head"><h3 class="sub-title" style="margin:0;">Pemulihan Kode Owner</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-recover-owner')">Tutup</button></div><form onsubmit="handleOwnerRecover(event)"><div class="form-group"><label class="form-label">Recovery Code</label><input id="rec-code" class="form-control" value="PULIH-2026" required /></div><div class="form-group"><label class="form-label">Kode Owner Baru</label><input id="rec-new-pin" type="password" class="form-control" required /></div><button type="submit" class="btn btn-primary btn-block">Reset</button></form></div></div>
   <div id="modal-owner-settings" class="modal-backdrop hidden">
     <div class="modal-box">
-      <div class="modal-head">
-        <h3 class="sub-title" style="margin:0;">Pengaturan Owner, Kode Opname & Akun</h3>
-        <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-owner-settings')">Tutup</button>
-      </div>
+      <div class="modal-head"><h3 class="sub-title" style="margin:0;">Pengaturan Owner, Kode Opname & Alamat</h3><button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-owner-settings')">Tutup</button></div>
       <form onsubmit="saveOwnerAndCloudSettings(event)" class="card" style="box-shadow:none;padding:12px;">
-        <div class="form-group">
-          <label class="form-label">Kode Owner (Password Akses Owner)</label>
-          <input id="set-owner-pin" type="text" class="form-control" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Kode Stok Opname (Untuk Kepala Toko)</label>
-          <input id="set-opname-code" type="text" class="form-control" required />
-        </div>
-        <div class="form-group">
-          <label class="form-label">Firebase Realtime Database URL (Opsional)</label>
-          <input id="set-firebase-url" type="url" class="form-control" placeholder="https://namaproject-default-rtdb.asia-southeast1.firebasedatabase.app" />
-        </div>
-        <button type="submit" class="btn btn-gold btn-block">Simpan Password & Kode</button>
+        <div class="form-group"><label class="form-label">Kode Owner (Password)</label><input id="set-owner-pin" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label">Kode Stok Opname (Kepala Toko)</label><input id="set-opname-code" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label">Alamat / Lokasi Toko (Banner)</label><input id="set-store-address" class="form-control" required /></div>
+        <div class="form-group"><label class="form-label">Firebase Realtime Database URL</label><input id="set-firebase-url" type="url" class="form-control" /></div>
+        <button type="submit" class="btn btn-gold btn-block">Simpan Pengaturan</button>
       </form>
-
       <div class="card" style="box-shadow:none;padding:12px;">
         <h4 class="sub-title">Tambah Kepala Toko</h4>
-        <form onsubmit="handleAddManagerByOwner(event)" class="grid grid-2" style="margin-bottom:10px;">
-          <input id="set-mgr-name" class="form-control" placeholder="Nama Kepala Toko" required />
+        <form onsubmit="handleAddManagerByOwner(event)" class="grid grid-2" style="margin-bottom:8px;">
+          <input id="set-mgr-name" class="form-control" placeholder="Nama" required />
           <select id="set-mgr-store" class="form-control"></select>
-          <select id="set-mgr-shift" class="form-control">
-            <option value="Shift Pagi (07:00 - 15:00)">Shift Pagi</option>
-            <option value="Shift Siang (15:00 - 23:00)">Shift Siang</option>
-            <option value="Full Shift">Full Shift</option>
-          </select>
-          <input id="set-mgr-pin" type="password" class="form-control" placeholder="Password / PIN" required />
+          <select id="set-mgr-shift" class="form-control"><option value="Shift Pagi (07:00 - 15:00)">Shift Pagi</option><option value="Shift Siang (15:00 - 23:00)">Shift Siang</option><option value="Full Shift">Full Shift</option></select>
+          <input id="set-mgr-pin" type="password" class="form-control" placeholder="Password/PIN" required />
           <button type="submit" class="btn btn-emerald" style="grid-column:1/-1;">+ Tambah Kepala Toko</button>
         </form>
         <div id="set-mgr-list" class="grid" style="gap:6px;"></div>
       </div>
-
       <div class="card" style="box-shadow:none;padding:12px;">
         <h4 class="sub-title">Tambah Kasir / Staff</h4>
-        <form onsubmit="handleAddStaffByOwner(event)" class="grid grid-2" style="margin-bottom:10px;">
-          <input id="set-stf-name" class="form-control" placeholder="Nama Kasir" required />
+        <form onsubmit="handleAddStaffByOwner(event)" class="grid grid-2" style="margin-bottom:8px;">
+          <input id="set-stf-name" class="form-control" placeholder="Nama" required />
           <select id="set-stf-store" class="form-control"></select>
-          <select id="set-stf-shift" class="form-control">
-            <option value="Shift Pagi (07:00 - 15:00)">Shift Pagi</option>
-            <option value="Shift Siang (15:00 - 23:00)">Shift Siang</option>
-            <option value="Shift Malam (23:00 - 07:00)">Shift Malam</option>
-            <option value="Full Shift">Full Shift</option>
-          </select>
-          <input id="set-stf-pin" type="password" class="form-control" placeholder="Password / PIN" required />
+          <select id="set-stf-shift" class="form-control"><option value="Shift Pagi (07:00 - 15:00)">Shift Pagi</option><option value="Shift Siang (15:00 - 23:00)">Shift Siang</option><option value="Shift Malam (23:00 - 07:00)">Shift Malam</option></select>
+          <input id="set-stf-pin" type="password" class="form-control" placeholder="Password/PIN" required />
           <button type="submit" class="btn btn-emerald" style="grid-column:1/-1;">+ Tambah Staff</button>
         </form>
         <div id="set-stf-list" class="grid" style="gap:6px;"></div>
       </div>
     </div>
   </div>
-
   <div id="toast" class="toast hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'kasify_pos_v2_deploy';
-    let manualLoginShiftTouched = { staff: false, manager: false };
-    let session = null;
-    let cart = [];
-    let opnameUnlockedForSession = false;
+    const STORAGE_KEY = 'kasify_pos_monefy_v1';
+    let session = null, cart = [], opnameUnlockedForSession = false;
 
     function createDefaultState() {
       return {
-        owner: {
-          id: 'OWN-001',
-          pin: 'OWNER-2026',
-          opnameCode: 'OPNAME-2026',
-          recoveryCode: 'PULIH-2026',
-          passwordChanged: false,
-          firebaseUrl: ''
-        },
-        stores: {
-          'STR-001': { id: 'STR-001', name: 'Toko Pusat', marginPct: 25 }
-        },
-        staff: [],
-        managers: [],
+        owner: { id: 'OWN-001', pin: 'OWNER-2026', opnameCode: 'OPNAME-2026', recoveryCode: 'PULIH-2026', passwordChanged: false, firebaseUrl: '', address: 'Yeh Biu, Buleleng, Bali' },
+        stores: { 'STR-001': { id: 'STR-001', name: 'Toko Pusat', marginPct: 25 } },
+        staff: [], managers: [],
         catalog: [
           { sku: 'BRG-001', name: 'Beras Premium 5kg', cost: 68000 },
           { sku: 'BRG-002', name: 'Minyak Goreng 1L', cost: 16000 },
           { sku: 'BRG-003', name: 'Gula Pasir 1kg', cost: 15500 }
         ],
-        batches: [],
-        transactions: [],
-        expenses: [],
-        opnames: []
+        batches: [], transactions: [], expenses: [], opnames: []
       };
     }
-
     let appState = createDefaultState();
+
+    function handlePosSearchKey(e) { if (e.key === 'Enter') { e.preventDefault(); quickAddByQuery(); } }
+
+    function updateDateBanner() {
+      const now = new Date();
+      const hari = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][now.getDay()];
+      const hariPendek = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][now.getDay()];
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'][now.getMonth()];
+      const bulanPendek = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][now.getMonth()];
+      const hh = String(now.getHours()).padStart(2,'0');
+      const mm = String(now.getMinutes()).padStart(2,'0');
+      document.getElementById('banner-clock').textContent = `${hh}:${mm}`;
+      document.getElementById('banner-short-date').textContent = `${hariPendek}, ${now.getDate()} ${bulanPendek}`;
+      document.getElementById('banner-full-date').textContent = `${hari}, ${now.getDate()} ${bulan} ${now.getFullYear()}`;
+      document.getElementById('banner-address').textContent = appState.owner.address || 'Yeh Biu, Buleleng, Bali';
+      const greet = now.getHours() < 11 ? 'Selamat pagi' : now.getHours() < 15 ? 'Selamat siang' : now.getHours() < 19 ? 'Selamat sore' : 'Selamat malam';
+      document.getElementById('banner-greeting').textContent = `${greet}, ${session ? session.name : 'Kasify POS'}`;
+    }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const def = createDefaultState();
-          appState = {
-            ...def,
-            ...parsed,
-            owner: { ...def.owner, ...(parsed.owner || {}) },
-            stores: parsed.stores && Object.keys(parsed.stores).length ? parsed.stores : def.stores,
-            staff: Array.isArray(parsed.staff) ? parsed.staff : [],
-            managers: Array.isArray(parsed.managers) ? parsed.managers : [],
-            catalog: Array.isArray(parsed.catalog) ? parsed.catalog : def.catalog,
-            batches: Array.isArray(parsed.batches) ? parsed.batches : [],
-            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-            opnames: Array.isArray(parsed.opnames) ? parsed.opnames : []
-          };
-        }
-      } catch (e) {
-        appState = createDefaultState();
-      }
-      updateCloudBadge();
-      populateLoginDropdowns();
+        if (raw) { const p = JSON.parse(raw); const d = createDefaultState(); appState = { ...d, ...p, owner: { ...d.owner, ...(p.owner || {}) } }; }
+      } catch (e) { appState = createDefaultState(); }
+      updateCloudBadge(); populateLoginDropdowns(); updateDateBanner();
     }
-
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
-      if (appState.owner.firebaseUrl) pushToFirebase(appState.owner.firebaseUrl);
-    }
-
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} if (appState.owner.firebaseUrl) pushToFirebase(appState.owner.firebaseUrl); }
     function updateCloudBadge() {
+      const online = !!appState.owner.firebaseUrl;
       const el = document.getElementById('login-cloud-status');
-      if (!el) return;
-      if (appState.owner.firebaseUrl) {
-        el.textContent = 'Cloud Aktif';
-        el.classList.add('online');
-      } else {
-        el.textContent = 'Lokal';
-        el.classList.remove('online');
-      }
+      if (el) { el.textContent = online ? 'Cloud Aktif' : 'Lokal'; el.classList.toggle('online', online); }
+      const chip = document.getElementById('hdr-cloud-chip');
+      if (chip) { chip.textContent = online ? '● Cloud Aktif' : 'Lokal'; chip.classList.toggle('live', online); }
     }
-
-    async function pushToFirebase(baseUrl) {
-      try {
-        const cleanUrl = baseUrl.replace(/\/+$/, '') + '/kasify_state.json';
-        await fetch(cleanUrl, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState) });
-      } catch (e) {}
-    }
-
+    async function pushToFirebase(baseUrl) { try { await fetch(baseUrl.replace(/\/+$/, '') + '/kasify_state.json', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(appState) }); } catch (e) {} }
     async function syncToCloudManual() {
       if (!appState.owner.firebaseUrl) { showToast('URL Firebase belum diatur.'); return; }
       try {
-        const cleanUrl = appState.owner.firebaseUrl.replace(/\/+$/, '') + '/kasify_state.json';
-        const res = await fetch(cleanUrl);
-        const cloudData = await res.json();
-        if (cloudData && cloudData.stores) {
-          appState = cloudData;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-          renderCurrentView();
-          showToast('Data tersinkron dari Cloud!');
-        } else {
-          await pushToFirebase(appState.owner.firebaseUrl);
-          showToast('Data terkirim ke Cloud!');
-        }
-      } catch (e) { showToast('Gagal koneksi Cloud.'); }
+        const res = await fetch(appState.owner.firebaseUrl.replace(/\/+$/, '') + '/kasify_state.json');
+        const data = await res.json();
+        if (data && data.stores) { appState = data; saveState(); renderCurrentView(); showToast('Tersinkron dari Cloud!'); }
+        else { await pushToFirebase(appState.owner.firebaseUrl); showToast('Terkirim ke Cloud!'); }
+      } catch (e) { showToast('Gagal sync Cloud.'); }
     }
-
     function formatRp(n) { return 'Rp ' + Number(n || 0).toLocaleString('id-ID'); }
-
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.remove('hidden');
-      setTimeout(() => t.classList.add('hidden'), 2600);
-    }
-
+    function showToast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 2500); }
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
     function populateLoginDropdowns() {
-      const staffSel = document.getElementById('login-staff-select');
-      const activeStaff = appState.staff.filter(s => s.active !== false);
-      staffSel.innerHTML = activeStaff.length
-        ? activeStaff.map(s => `<option value="${s.id}">${s.name} (${s.storeId})</option>`).join('')
-        : '<option value="">Belum ada akun Kasir (dibuat oleh Owner)</option>';
-      if (!manualLoginShiftTouched.staff) onLoginAccountChange('staff');
-
-      const mgrSel = document.getElementById('login-manager-select');
-      const activeMgr = appState.managers.filter(m => m.active !== false);
-      mgrSel.innerHTML = activeMgr.length
-        ? activeMgr.map(m => `<option value="${m.id}">${m.name} (${m.storeId})</option>`).join('')
-        : '<option value="">Belum ada akun Kepala Toko (dibuat oleh Owner)</option>';
-      if (!manualLoginShiftTouched.manager) onLoginAccountChange('manager');
+      const sSel = document.getElementById('login-staff-select');
+      const aS = appState.staff.filter(x => x.active !== false);
+      sSel.innerHTML = aS.length ? aS.map(x => `<option value="${x.id}">${x.name} (${x.storeId})</option>`).join('') : '<option value="">Belum ada akun Kasir</option>';
+      const mSel = document.getElementById('login-manager-select');
+      const aM = appState.managers.filter(x => x.active !== false);
+      mSel.innerHTML = aM.length ? aM.map(x => `<option value="${x.id}">${x.name} (${x.storeId})</option>`).join('') : '<option value="">Belum ada akun Kepala Toko</option>';
     }
-
     function onLoginAccountChange(role) {
-      if (role === 'staff') {
-        const acc = appState.staff.find(s => s.id === document.getElementById('login-staff-select').value);
-        if (acc && acc.shift) document.getElementById('login-staff-shift').value = acc.shift;
-      } else {
-        const acc = appState.managers.find(m => m.id === document.getElementById('login-manager-select').value);
-        if (acc && acc.shift) document.getElementById('login-manager-shift').value = acc.shift;
-      }
+      if (role === 'staff') { const a = appState.staff.find(x => x.id === document.getElementById('login-staff-select').value); if (a && a.shift) document.getElementById('login-staff-shift').value = a.shift; }
+      else { const a = appState.managers.find(x => x.id === document.getElementById('login-manager-select').value); if (a && a.shift) document.getElementById('login-manager-shift').value = a.shift; }
     }
-
     function switchLoginRole(role) {
       document.querySelectorAll('.role-tab').forEach(b => b.classList.toggle('active', b.dataset.role === role));
       document.getElementById('form-login-owner').classList.toggle('hidden', role !== 'owner');
       document.getElementById('form-login-manager').classList.toggle('hidden', role !== 'manager');
       document.getElementById('form-login-staff').classList.toggle('hidden', role !== 'staff');
     }
-
     function handleOwnerLogin(e) {
       e.preventDefault();
-      const code = document.getElementById('login-owner-code').value.trim();
-      if (code !== appState.owner.pin) { showToast('Kode Owner salah!'); return; }
+      if (document.getElementById('login-owner-code').value.trim() !== appState.owner.pin) { showToast('Kode Owner salah!'); return; }
       session = { role: 'owner', id: appState.owner.id, name: 'Owner', storeId: 'ALL', shift: 'Full Access' };
-      opnameUnlockedForSession = true;
-      enterApp();
-      if (!appState.owner.passwordChanged) {
-        showToast('Silakan ganti password/kode Owner & tambah Kepala Toko/Kasir.');
-        openOwnerSettingsModal();
-      }
+      opnameUnlockedForSession = true; enterApp();
+      if (!appState.owner.passwordChanged) { showToast('Silakan ganti password Owner & tambah akun.'); openOwnerSettingsModal(); }
     }
-
     function handleManagerLogin(e) {
       e.preventDefault();
-      const id = document.getElementById('login-manager-select').value;
-      if (!id) { showToast('Akun Kepala Toko belum tersedia.'); return; }
-      const chosenShift = document.getElementById('login-manager-shift').value;
-      const pin = document.getElementById('login-manager-pin').value.trim();
-      const acc = appState.managers.find(m => m.id === id && m.active !== false);
-      if (!acc || acc.pin !== pin) { showToast('Password/PIN Kepala Toko salah!'); return; }
-      session = { role: 'manager', id: acc.id, name: acc.name, storeId: acc.storeId, shift: chosenShift };
-      opnameUnlockedForSession = false;
-      enterApp();
+      const acc = appState.managers.find(x => x.id === document.getElementById('login-manager-select').value && x.active !== false);
+      if (!acc || acc.pin !== document.getElementById('login-manager-pin').value.trim()) { showToast('Login Kepala Toko gagal!'); return; }
+      session = { role: 'manager', id: acc.id, name: acc.name, storeId: acc.storeId, shift: document.getElementById('login-manager-shift').value };
+      opnameUnlockedForSession = false; enterApp();
     }
-
     function handleStaffLogin(e) {
       e.preventDefault();
-      const id = document.getElementById('login-staff-select').value;
-      if (!id) { showToast('Akun Kasir belum tersedia.'); return; }
-      const chosenShift = document.getElementById('login-staff-shift').value;
-      const pin = document.getElementById('login-staff-pin').value.trim();
-      const acc = appState.staff.find(s => s.id === id && s.active !== false);
-      if (!acc || acc.pin !== pin) { showToast('Password/PIN Kasir salah!'); return; }
-      session = { role: 'staff', id: acc.id, name: acc.name, storeId: acc.storeId, shift: chosenShift };
-      opnameUnlockedForSession = false;
-      enterApp();
+      const acc = appState.staff.find(x => x.id === document.getElementById('login-staff-select').value && x.active !== false);
+      if (!acc || acc.pin !== document.getElementById('login-staff-pin').value.trim()) { showToast('Login Kasir gagal!'); return; }
+      session = { role: 'staff', id: acc.id, name: acc.name, storeId: acc.storeId, shift: document.getElementById('login-staff-shift').value };
+      opnameUnlockedForSession = false; enterApp();
     }
-
     function handleOwnerRecover(e) {
       e.preventDefault();
-      const code = document.getElementById('rec-code').value.trim();
-      const newPin = document.getElementById('rec-new-pin').value.trim();
-      if (code !== appState.owner.recoveryCode) { showToast('Kode pemulihan salah!'); return; }
-      appState.owner.pin = newPin;
-      appState.owner.passwordChanged = true;
-      saveState();
-      closeModal('modal-recover-owner');
-      showToast('Kode Owner berhasil diperbarui!');
+      if (document.getElementById('rec-code').value.trim() !== appState.owner.recoveryCode) { showToast('Recovery code salah!'); return; }
+      appState.owner.pin = document.getElementById('rec-new-pin').value.trim(); appState.owner.passwordChanged = true;
+      saveState(); closeModal('modal-recover-owner'); showToast('Kode Owner diperbarui!');
     }
-
-    function enterApp() {
-      document.getElementById('login-screen').classList.add('hidden');
-      document.getElementById('app-shell').classList.remove('hidden');
-      renderCurrentView();
-    }
-
-    function logout() {
-      session = null;
-      cart = [];
-      opnameUnlockedForSession = false;
-      document.getElementById('app-shell').classList.add('hidden');
-      document.getElementById('login-screen').classList.remove('hidden');
-      populateLoginDropdowns();
-    }
+    function enterApp() { document.getElementById('login-screen').classList.add('hidden'); document.getElementById('app-shell').classList.remove('hidden'); renderCurrentView(); }
+    function logout() { session = null; cart = []; opnameUnlockedForSession = false; document.getElementById('app-shell').classList.add('hidden'); document.getElementById('login-screen').classList.remove('hidden'); populateLoginDropdowns(); }
 
     function renderCurrentView() {
       if (!session) return;
-      const badge = document.getElementById('hdr-role-badge');
-      badge.className = 'role-pill ' + (session.role === 'owner' ? 'owner' : session.role === 'manager' ? 'manager' : '');
-      badge.textContent = session.role === 'owner' ? 'OWNER' : session.role === 'manager' ? 'KEPALA TOKO' : 'KASIR / STAFF';
-      document.getElementById('hdr-user-info').textContent = `${session.name} • ${session.shift}`;
+      updateDateBanner();
       const st = appState.stores[session.storeId];
+      document.getElementById('hdr-role-sub').textContent = session.role === 'owner' ? 'Pemilik Utama' : session.role === 'manager' ? 'Kepala Toko' : 'Kasir / Staff';
       document.getElementById('hdr-store-chip').textContent = session.role === 'owner' ? 'Semua Cabang' : `${session.storeId} • ${st ? st.name : ''}`;
-
+      document.getElementById('hdr-shift-chip').textContent = session.shift;
+      document.getElementById('hdr-user-pill').textContent = session.name;
       document.getElementById('view-staff').classList.toggle('hidden', session.role !== 'staff');
       document.getElementById('view-manager').classList.toggle('hidden', session.role !== 'manager');
       document.getElementById('view-owner').classList.toggle('hidden', session.role !== 'owner');
-
-      if (session.role === 'staff') {
-        document.getElementById('staff-store-title').textContent = `${session.storeId} — ${st ? st.name : ''}`;
-        document.getElementById('staff-active-name').textContent = session.name;
-        document.getElementById('staff-active-shift').textContent = session.shift;
-        openStaffSection('home');
-      } else if (session.role === 'manager') {
-        document.getElementById('mgr-store-badge').textContent = `${session.storeId} — ${st ? st.name : ''}`;
-        openManagerSection('menu');
-      } else {
-        openOwnerSection('menu');
-      }
+      if (session.role === 'staff') openStaffSection('menu');
+      else if (session.role === 'manager') { document.getElementById('mgr-store-badge').textContent = `${session.storeId} — ${st ? st.name : ''}`; openManagerSection('menu'); }
+      else openOwnerSection('menu');
     }
 
-    function getSellPrice(sku, storeId) {
-      const cat = appState.catalog.find(c => c.sku === sku);
-      const st = appState.stores[storeId];
-      const base = cat ? cat.cost : 0;
-      const margin = st ? st.marginPct : 20;
-      return Math.round(base * (1 + margin / 100) / 100) * 100;
+    function goHomeMenu() { setActiveNav('home'); if (!session) return; if (session.role === 'staff') openStaffSection('menu'); else if (session.role === 'manager') openManagerSection('menu'); else openOwnerSection('menu'); }
+    function goQuickAction(act) {
+      if (!session) return;
+      if (act === 'pos') { if (session.role === 'staff') { setActiveNav('pos'); openStaffSection('pos'); } else showToast('Menu Kasir khusus akun Kasir / Staff.'); }
+      else if (act === 'opname') { setActiveNav('opname'); if (session.role === 'owner') openOwnerSection('opname'); else if (session.role === 'manager') requestOpnameAccess('manager'); else showToast('Stok Opname hanya untuk Owner & Kepala Toko.'); }
+      else if (act === 'settings') { setActiveNav('settings'); if (session.role === 'owner') openOwnerSettingsModal(); else showToast('Pengaturan utama hanya untuk Owner.'); }
     }
+    function handleQuickFab() { if (!session) return; if (session.role === 'staff') openStaffSection('pos'); else if (session.role === 'manager') openManagerSection('receiving'); else openOwnerSettingsModal(); }
+    function setActiveNav(key) { ['home','pos','opname','settings'].forEach(k => document.getElementById('bnav-' + k).classList.toggle('active', k === key)); }
 
-    /* STAFF */
-    function openStaffSection(sec) {
-      document.getElementById('staff-home').classList.toggle('hidden', sec !== 'home');
-      ['pos', 'shift-report', 'expense'].forEach(s => {
-        document.getElementById('staff-' + s).classList.toggle('hidden', s !== sec);
-      });
-      if (sec === 'pos') renderCart();
-      if (sec === 'shift-report') renderShiftReport();
-    }
+    function getSellPrice(sku, storeId) { const c = appState.catalog.find(x => x.sku === sku); const s = appState.stores[storeId]; return Math.round(((c ? c.cost : 0) * (1 + (s ? s.marginPct : 20) / 100)) / 100) * 100; }
+    function getAvailableBatches(storeId, sku) { const today = new Date().toISOString().slice(0, 10); return appState.batches.filter(b => b.storeId === storeId && (!sku || b.sku === sku) && b.qty > 0 && b.expDate >= today).sort((a,b) => a.expDate.localeCompare(b.expDate)); }
 
-    function getAvailableBatches(storeId, sku) {
-      const today = new Date().toISOString().slice(0, 10);
-      return appState.batches
-        .filter(b => b.storeId === storeId && (!sku || b.sku === sku) && b.qty > 0 && b.expDate >= today)
-        .sort((a, b) => a.expDate.localeCompare(b.expDate));
-    }
-
+    function openStaffSection(sec) { document.getElementById('staff-menu-screen').classList.toggle('hidden', sec !== 'menu'); ['pos','shift-report','expense'].forEach(t => document.getElementById('staff-' + t).classList.toggle('hidden', t !== sec)); if (sec === 'pos') renderCart(); if (sec === 'shift-report') renderShiftReport(); }
     function openProductPicker() {
-      const body = document.getElementById('picker-body');
-      const rows = appState.catalog.map(c => {
-        const bs = getAvailableBatches(session.storeId, c.sku);
-        const total = bs.reduce((a, b) => a + b.qty, 0);
-        const firstEd = bs[0] ? `${bs[0].batchNo} / ${bs[0].expDate}` : '-';
-        const price = getSellPrice(c.sku, session.storeId);
-        return `<tr>
-          <td><strong>${c.name}</strong><div class="muted">${c.sku}</div></td>
-          <td>${firstEd}</td>
-          <td class="text-right">${formatRp(price)}</td>
-          <td class="text-right">${total}</td>
-          <td class="text-right"><button class="btn btn-emerald btn-sm" ${total <= 0 ? 'disabled' : ''} onclick="addToCart('${c.sku}');closeModal('modal-picker');">Pilih</button></td>
-        </tr>`;
+      if (!session || session.role === 'owner') { openOwnerSection('catalog'); return; }
+      document.getElementById('picker-body').innerHTML = appState.catalog.map(c => {
+        const bs = getAvailableBatches(session.storeId, c.sku); const tot = bs.reduce((a,b) => a + b.qty, 0);
+        return `<tr><td><strong>${c.name}</strong><div class="muted">${c.sku}</div></td><td>${bs[0] ? bs[0].batchNo + ' / ' + bs[0].expDate : '-'}</td><td class="text-right">${formatRp(getSellPrice(c.sku, session.storeId))}</td><td class="text-right">${tot}</td><td><button class="btn btn-emerald btn-sm" ${tot<=0?'disabled':''} onclick="addToCart('${c.sku}');closeModal('modal-picker');openStaffSection('pos');">Pilih</button></td></tr>`;
       }).join('');
-      body.innerHTML = rows || '<tr><td colspan="5" class="muted">Belum ada katalog</td></tr>';
       openModal('modal-picker');
     }
-
-    function quickAddByQuery() {
-      const q = document.getElementById('pos-search-input').value.trim().toLowerCase();
-      if (!q) return;
-      const found = appState.catalog.find(c => c.sku.toLowerCase() === q || c.name.toLowerCase().includes(q));
-      if (!found) { showToast('Barang tidak ditemukan'); return; }
-      addToCart(found.sku);
-      document.getElementById('pos-search-input').value = '';
-    }
-
+    function quickAddByQuery() { const q = document.getElementById('pos-search-input').value.trim().toLowerCase(); const f = appState.catalog.find(c => c.sku.toLowerCase() === q || c.name.toLowerCase().includes(q)); if (!f) { showToast('Barang tidak ditemukan'); return; } addToCart(f.sku); document.getElementById('pos-search-input').value = ''; }
     function addToCart(sku) {
-      const bs = getAvailableBatches(session.storeId, sku);
-      if (!bs.length) { showToast('Stok habis atau semua batch expired!'); return; }
-      const batch = bs[0];
-      const existing = cart.find(i => i.batchId === batch.id);
-      if (existing) {
-        if (existing.qty >= batch.qty) { showToast('Stok batch ini tidak mencukupi!'); return; }
-        existing.qty += 1;
-      } else {
-        const cat = appState.catalog.find(c => c.sku === sku);
-        cart.push({ sku, name: cat.name, batchId: batch.id, batchNo: batch.batchNo, expDate: batch.expDate, cost: batch.cost, price: getSellPrice(sku, session.storeId), qty: 1 });
-      }
+      const bs = getAvailableBatches(session.storeId, sku); if (!bs.length) { showToast('Stok habis / ED!'); return; }
+      const b = bs[0]; const ex = cart.find(i => i.batchId === b.id);
+      if (ex) { if (ex.qty >= b.qty) { showToast('Stok kurang!'); return; } ex.qty += 1; }
+      else { const c = appState.catalog.find(x => x.sku === sku); cart.push({ sku, name: c.name, batchId: b.id, batchNo: b.batchNo, expDate: b.expDate, cost: b.cost, price: getSellPrice(sku, session.storeId), qty: 1 }); }
       renderCart();
     }
-
     function renderCart() {
-      const body = document.getElementById('pos-cart-body');
-      body.innerHTML = cart.map((i, idx) => `
-        <tr>
-          <td><strong>${i.name}</strong></td>
-          <td><span class="badge badge-blue">${i.batchNo}</span> <span class="muted">${i.expDate}</span></td>
-          <td class="text-right">${formatRp(i.price)}</td>
-          <td class="text-right"><input type="number" min="1" value="${i.qty}" style="width:54px;padding:4px;border:1px solid var(--border);border-radius:6px;text-align:right;" onchange="updateCartQty(${idx}, this.value)" /></td>
-          <td class="text-right"><strong>${formatRp(i.price * i.qty)}</strong></td>
-          <td><button class="btn btn-danger-soft btn-sm" onclick="cart.splice(${idx},1);renderCart();">Hapus</button></td>
-        </tr>`).join('') || '<tr><td colspan="6" class="muted">Keranjang masih kosong.</td></tr>';
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      document.getElementById('pos-total-display').textContent = formatRp(total);
-      updateChangeDisplay();
+      document.getElementById('pos-cart-body').innerHTML = cart.map((i, idx) => `<tr><td>${i.name}</td><td><span class="badge badge-blue">${i.batchNo}</span></td><td class="text-right">${formatRp(i.price)}</td><td class="text-right">${i.qty}</td><td class="text-right">${formatRp(i.price*i.qty)}</td><td><button class="btn btn-danger-soft btn-sm" onclick="cart.splice(${idx},1);renderCart();">X</button></td></tr>`).join('') || '<tr><td colspan="6" class="muted">Kosong</td></tr>';
+      const total = cart.reduce((a,b) => a + b.price*b.qty, 0); document.getElementById('pos-total-display').textContent = formatRp(total); updateChangeDisplay();
     }
-
-    function updateCartQty(idx, val) {
-      const q = Math.max(1, parseInt(val, 10) || 1);
-      const batch = appState.batches.find(b => b.id === cart[idx].batchId);
-      if (batch && q > batch.qty) { showToast('Melebihi stok batch tersedia!'); renderCart(); return; }
-      cart[idx].qty = q;
-      renderCart();
-    }
-
-    function togglePayMethod() {
-      const m = document.getElementById('pos-pay-method').value;
-      document.getElementById('pos-cash-group').classList.toggle('hidden', m !== 'Tunai');
-    }
-
-    function updateChangeDisplay() {
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      const cash = Number(document.getElementById('pos-cash-input').value || 0);
-      document.getElementById('pos-change-display').textContent = formatRp(Math.max(0, cash - total));
-    }
-
+    function togglePayMethod() { document.getElementById('pos-cash-group').classList.toggle('hidden', document.getElementById('pos-pay-method').value !== 'Tunai'); }
+    function updateChangeDisplay() { const t = cart.reduce((a,b)=>a+b.price*b.qty,0); const c = Number(document.getElementById('pos-cash-input').value||0); document.getElementById('pos-change-display').textContent = formatRp(Math.max(0,c-t)); }
     function completeSale() {
-      if (!cart.length) { showToast('Keranjang masih kosong!'); return; }
-      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
-      const method = document.getElementById('pos-pay-method').value;
-      const cash = method === 'Tunai' ? Number(document.getElementById('pos-cash-input').value || 0) : total;
-      if (method === 'Tunai' && cash < total) { showToast('Uang diterima kurang!'); return; }
+      if (!cart.length) { showToast('Keranjang kosong'); return; }
+      const total = cart.reduce((a,b)=>a+b.price*b.qty,0); const method = document.getElementById('pos-pay-method').value;
+      const cash = method === 'Tunai' ? Number(document.getElementById('pos-cash-input').value||0) : total;
+      if (method === 'Tunai' && cash < total) { showToast('Uang kurang'); return; }
       let grossProfit = 0;
-      cart.forEach(item => {
-        const b = appState.batches.find(x => x.id === item.batchId);
-        if (b) b.qty = Math.max(0, b.qty - item.qty);
-        grossProfit += (item.price - item.cost) * item.qty;
-      });
-      const tx = {
-        id: 'TRX-' + Date.now().toString().slice(-6),
-        storeId: session.storeId, cashierName: session.name, shift: session.shift,
-        method, total, cash, change: Math.max(0, cash - total), grossProfit, items: [...cart],
-        date: new Date().toLocaleString('id-ID')
-      };
-      appState.transactions.unshift(tx);
-      saveState();
-      cart = [];
-      document.getElementById('pos-cash-input').value = 0;
-      renderCart();
-      showReceipt(tx);
-      showToast('Transaksi berhasil!');
+      cart.forEach(i => { const b = appState.batches.find(x=>x.id===i.batchId); if (b) b.qty = Math.max(0, b.qty-i.qty); grossProfit += (i.price-i.cost)*i.qty; });
+      const tx = { id: 'TRX-'+Date.now().toString().slice(-6), storeId: session.storeId, cashierName: session.name, shift: session.shift, method, total, cash, change: Math.max(0,cash-total), grossProfit, items: [...cart], date: new Date().toLocaleString('id-ID') };
+      appState.transactions.unshift(tx); saveState(); cart = []; renderCart(); showReceipt(tx);
     }
-
-    function showReceipt(tx) {
-      const st = appState.stores[tx.storeId];
-      let text = `${st ? st.name : tx.storeId}
-${tx.id} | ${tx.date}
-Kasir: ${tx.cashierName} (${tx.shift})
-------------------------------
-`;
-      tx.items.forEach(i => { text += `${i.name}
-  ${i.qty} x ${formatRp(i.price)} = ${formatRp(i.price * i.qty)}
-`; });
-      text += `------------------------------
-TOTAL   : ${formatRp(tx.total)}
-METODE  : ${tx.method}
-BAYAR   : ${formatRp(tx.cash)}
-KEMBALI : ${formatRp(tx.change)}
-
-Terima kasih!`;
-      document.getElementById('print-area').textContent = text;
-      openModal('modal-receipt');
-    }
-
+    function showReceipt(tx) { document.getElementById('print-area').textContent = `${tx.id} | ${tx.date}\nKasir: ${tx.cashierName}\nTOTAL: ${formatRp(tx.total)} (${tx.method})`; openModal('modal-receipt'); }
     function renderShiftReport() {
-      const txs = appState.transactions.filter(t => t.storeId === session.storeId && t.cashierName === session.name && t.shift === session.shift);
+      const txs = appState.transactions.filter(t => t.storeId === session.storeId && t.cashierName === session.name);
       const exps = appState.expenses.filter(e => e.storeId === session.storeId && e.by === session.name);
-      const cash = txs.filter(t => t.method === 'Tunai').reduce((a, b) => a + b.total, 0);
-      const qris = txs.filter(t => t.method === 'QRIS').reduce((a, b) => a + b.total, 0);
-      const expTotal = exps.reduce((a, b) => a + b.amount, 0);
-      document.getElementById('sr-cash').textContent = formatRp(cash);
-      document.getElementById('sr-qris').textContent = formatRp(qris);
-      document.getElementById('sr-exp').textContent = formatRp(expTotal);
-      document.getElementById('sr-net').textContent = formatRp(cash - expTotal);
-      document.getElementById('sr-tx-body').innerHTML = txs.map(t => `
-        <tr><td><strong>${t.id}</strong></td><td>${t.date}</td><td>${t.method}</td><td class="text-right">${formatRp(t.total)}</td><td><button class="btn btn-outline btn-sm" onclick='showReceipt(${JSON.stringify(t)})'>Cetak</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Belum ada transaksi.</td></tr>';
+      const cash = txs.filter(t=>t.method==='Tunai').reduce((a,b)=>a+b.total,0);
+      const qris = txs.filter(t=>t.method==='QRIS').reduce((a,b)=>a+b.total,0);
+      const exp = exps.reduce((a,b)=>a+b.amount,0);
+      document.getElementById('sr-cash').textContent = formatRp(cash); document.getElementById('sr-qris').textContent = formatRp(qris); document.getElementById('sr-exp').textContent = formatRp(exp); document.getElementById('sr-net').textContent = formatRp(cash-exp);
+      document.getElementById('sr-tx-body').innerHTML = txs.map(t=>`<tr><td>${t.id}</td><td>${t.date}</td><td>${t.method}</td><td class="text-right">${formatRp(t.total)}</td><td><button class="btn btn-outline btn-sm" onclick='showReceipt(${JSON.stringify(t)})'>Struk</button></td></tr>`).join('') || '<tr><td colspan="5" class="muted">Belum ada</td></tr>';
     }
+    function printShiftSummary() { document.getElementById('print-area').textContent = `REKAP SHIFT ${session.name}\nTunai: ${document.getElementById('sr-cash').textContent}\nSetoran: ${document.getElementById('sr-net').textContent}`; openModal('modal-receipt'); }
+    function handleAddExpense(e) { e.preventDefault(); appState.expenses.unshift({ id:'EXP-'+Date.now().toString().slice(-5), storeId:session.storeId, by:session.name, category:document.getElementById('exp-cat-staff').value, desc:document.getElementById('exp-desc-staff').value.trim(), amount:Number(document.getElementById('exp-amt-staff').value), date:new Date().toLocaleString('id-ID') }); saveState(); e.target.reset(); showToast('Pengeluaran tersimpan'); }
 
-    function printShiftSummary() {
-      const text = `REKAP TUTUP SHIFT
-Toko: ${session.storeId}
-Kasir: ${session.name}
-Shift: ${session.shift}
-Tunai: ${document.getElementById('sr-cash').textContent}
-QRIS: ${document.getElementById('sr-qris').textContent}
-Pengeluaran: ${document.getElementById('sr-exp').textContent}
-Setoran: ${document.getElementById('sr-net').textContent}`;
-      document.getElementById('print-area').textContent = text;
-      openModal('modal-receipt');
-    }
-
-    function handleAddExpense(e) {
-      e.preventDefault();
-      appState.expenses.unshift({
-        id: 'EXP-' + Date.now().toString().slice(-5),
-        storeId: session.storeId, by: session.name,
-        category: document.getElementById('exp-cat-staff').value,
-        desc: document.getElementById('exp-desc-staff').value.trim(),
-        amount: Number(document.getElementById('exp-amt-staff').value),
-        date: new Date().toLocaleString('id-ID')
-      });
-      saveState();
-      e.target.reset();
-      showToast('Pengeluaran tersimpan!');
-    }
-
-    /* MANAGER */
-    function openManagerSection(sec) {
-      document.getElementById('mgr-menu-screen').classList.toggle('hidden', sec !== 'menu');
-      ['receiving', 'opname', 'staff'].forEach(t => document.getElementById('mgr-tab-' + t).classList.toggle('hidden', t !== sec));
-      if (sec !== 'menu') renderManagerViews();
-    }
-
-    function requestOpnameAccess(role) {
-      if (role === 'owner') { openOwnerSection('opname'); return; }
-      if (role !== 'manager') { showToast('Akses Stok Opname ditolak.'); return; }
-      if (opnameUnlockedForSession) { openManagerSection('opname'); return; }
-      document.getElementById('opname-access-input').value = '';
-      openModal('modal-opname-code');
-    }
-
-    function verifyOpnameCode(e) {
-      e.preventDefault();
-      const inputCode = document.getElementById('opname-access-input').value.trim();
-      if (inputCode !== appState.owner.opnameCode) {
-        showToast('Kode Stok Opname tidak valid!');
-        return;
-      }
-      opnameUnlockedForSession = true;
-      closeModal('modal-opname-code');
-      openManagerSection('opname');
-      showToast('Akses Stok Opname dibuka.');
-    }
-
+    function openManagerSection(sec) { document.getElementById('mgr-menu-screen').classList.toggle('hidden', sec !== 'menu'); ['receiving','opname','staff'].forEach(t => document.getElementById('mgr-tab-' + t).classList.toggle('hidden', t !== sec)); if (sec !== 'menu') renderManagerViews(); }
+    function requestOpnameAccess(role) { if (role === 'owner') { openOwnerSection('opname'); return; } if (role !== 'manager') { showToast('Akses ditolak'); return; } if (opnameUnlockedForSession) { openManagerSection('opname'); return; } document.getElementById('opname-access-input').value = ''; openModal('modal-opname-code'); }
+    function verifyOpnameCode(e) { e.preventDefault(); if (document.getElementById('opname-access-input').value.trim() !== appState.owner.opnameCode) { showToast('Kode Stok Opname salah!'); return; } opnameUnlockedForSession = true; closeModal('modal-opname-code'); openManagerSection('opname'); }
     function renderManagerViews() {
-      document.getElementById('mgr-rcv-sku').innerHTML = appState.catalog.map(c => `<option value="${c.sku}">${c.sku} — ${c.name}</option>`).join('');
-      const bs = appState.batches.filter(b => b.storeId === session.storeId);
-      document.getElementById('mgr-stock-body').innerHTML = bs.map(b => {
-        const cat = appState.catalog.find(c => c.sku === b.sku);
-        return `<tr><td>${b.sku}</td><td>${cat ? cat.name : '-'}</td><td>${b.batchNo} / ${b.expDate}</td><td class="text-right">${b.qty}</td><td class="text-right">${formatRp(getSellPrice(b.sku, session.storeId))}</td></tr>`;
-      }).join('') || '<tr><td colspan="5" class="muted">Belum ada stok.</td></tr>';
-
-      document.getElementById('mgr-opname-body').innerHTML = appState.catalog.map(c => {
-        const sysQty = appState.batches.filter(b => b.storeId === session.storeId && b.sku === c.sku).reduce((a, b) => a + b.qty, 0);
-        return `<tr><td>${c.sku}</td><td>${c.name}</td><td class="text-right">${sysQty}</td><td class="text-right"><input type="number" class="form-control opname-input" data-sku="${c.sku}" data-sys="${sysQty}" value="${sysQty}" style="width:90px;padding:6px;display:inline-block;text-align:right;" oninput="this.closest('tr').querySelector('.op-diff').textContent = (Number(this.value||0) - ${sysQty})" /></td><td class="text-right op-diff">0</td></tr>`;
-      }).join('');
-
-      const staffList = appState.staff.filter(s => s.storeId === session.storeId);
-      document.getElementById('mgr-staff-list-body').innerHTML = staffList.map(s => `
-        <tr><td><strong>${s.name}</strong></td><td>${s.shift}</td><td><input type="text" value="${s.pin}" style="width:90px;padding:4px;border:1px solid var(--border);border-radius:6px;" onchange="updateStaffPinByMgr('${s.id}', this.value)" /></td><td><span class="badge ${s.active !== false ? 'badge-green' : 'badge-red'}">${s.active !== false ? 'Aktif' : 'Nonaktif'}</span></td><td><button class="btn btn-outline btn-sm" onclick="toggleStaffActive('${s.id}')">${s.active !== false ? 'Nonaktifkan' : 'Aktifkan'}</button></td></tr>`).join('');
+      document.getElementById('mgr-rcv-sku').innerHTML = appState.catalog.map(c=>`<option value="${c.sku}">${c.sku} — ${c.name}</option>`).join('');
+      const bs = appState.batches.filter(b=>b.storeId===session.storeId);
+      document.getElementById('mgr-stock-body').innerHTML = bs.map(b=>{ const c=appState.catalog.find(x=>x.sku===b.sku); return `<tr><td>${b.sku}</td><td>${c?c.name:'-'}</td><td>${b.batchNo} / ${b.expDate}</td><td class="text-right">${b.qty}</td><td class="text-right">${formatRp(getSellPrice(b.sku,session.storeId))}</td></tr>`; }).join('') || '<tr><td colspan="5" class="muted">Kosong</td></tr>';
+      document.getElementById('mgr-opname-body').innerHTML = appState.catalog.map(c=>{ const sys = appState.batches.filter(b=>b.storeId===session.storeId&&b.sku===c.sku).reduce((a,b)=>a+b.qty,0); return `<tr><td>${c.sku}</td><td>${c.name}</td><td class="text-right">${sys}</td><td class="text-right"><input type="number" class="form-control opname-input" data-sku="${c.sku}" data-sys="${sys}" value="${sys}" style="width:86px;display:inline-block;text-align:right;" oninput="this.closest('tr').querySelector('.op-diff').textContent=(Number(this.value||0)-${sys})" /></td><td class="text-right op-diff">0</td></tr>`; }).join('');
+      document.getElementById('mgr-staff-list-body').innerHTML = appState.staff.filter(s=>s.storeId===session.storeId).map(s=>`<tr><td>${s.name}</td><td>${s.shift}</td><td>${s.pin}</td><td><span class="badge badge-green">Aktif</span></td><td><button class="btn btn-outline btn-sm" onclick="toggleStaffActive('${s.id}')">Toggle</button></td></tr>`).join('');
     }
+    function handleReceiveStock(e) { e.preventDefault(); const sku = document.getElementById('mgr-rcv-sku').value; const cost = Number(document.getElementById('mgr-rcv-cost').value); appState.batches.push({ id:'BT-'+Date.now(), storeId:session.storeId, sku, batchNo:document.getElementById('mgr-rcv-batch').value.trim(), expDate:document.getElementById('mgr-rcv-exp').value, qty:Number(document.getElementById('mgr-rcv-qty').value), cost }); const c = appState.catalog.find(x=>x.sku===sku); if (c) c.cost = cost; saveState(); e.target.reset(); renderManagerViews(); showToast('Stok masuk tersimpan'); }
+    function submitOpname() { if (!opnameUnlockedForSession) { requestOpnameAccess('manager'); return; } const items = [...document.querySelectorAll('.opname-input')].map(i=>({ sku:i.dataset.sku, sysQty:Number(i.dataset.sys), physQty:Number(i.value||0), diff:Number(i.value||0)-Number(i.dataset.sys) })); appState.opnames.unshift({ id:'OPN-'+Date.now().toString().slice(-5), storeId:session.storeId, by:session.name, date:new Date().toLocaleString('id-ID'), items }); saveState(); showToast('Opname terkirim ke Owner'); }
+    function handleAddStaffByManager(e) { e.preventDefault(); appState.staff.push({ id:'STF-'+Date.now().toString().slice(-4), name:document.getElementById('mgr-new-staff-name').value.trim(), storeId:session.storeId, shift:document.getElementById('mgr-new-staff-shift').value, pin:document.getElementById('mgr-new-staff-pin').value.trim(), active:true }); saveState(); e.target.reset(); renderManagerViews(); populateLoginDropdowns(); }
+    function toggleStaffActive(id) { const s=appState.staff.find(x=>x.id===id); if(s){s.active=s.active===false;saveState();renderManagerViews();populateLoginDropdowns();} }
 
-    function handleReceiveStock(e) {
-      e.preventDefault();
-      const sku = document.getElementById('mgr-rcv-sku').value;
-      const qty = Number(document.getElementById('mgr-rcv-qty').value);
-      const cost = Number(document.getElementById('mgr-rcv-cost').value);
-      const batchNo = document.getElementById('mgr-rcv-batch').value.trim();
-      const expDate = document.getElementById('mgr-rcv-exp').value;
-      appState.batches.push({ id: 'BT-' + Date.now(), storeId: session.storeId, sku, batchNo, expDate, qty, cost });
-      const cat = appState.catalog.find(c => c.sku === sku);
-      if (cat) cat.cost = cost;
-      saveState();
-      e.target.reset();
-      renderManagerViews();
-      showToast('Barang datang tersimpan!');
-    }
-
-    function submitOpname() {
-      if (!opnameUnlockedForSession) { requestOpnameAccess('manager'); return; }
-      const items = [...document.querySelectorAll('.opname-input')].map(inp => ({
-        sku: inp.dataset.sku, sysQty: Number(inp.dataset.sys), physQty: Number(inp.value || 0), diff: Number(inp.value || 0) - Number(inp.dataset.sys)
-      }));
-      appState.opnames.unshift({ id: 'OPN-' + Date.now().toString().slice(-5), storeId: session.storeId, by: session.name, date: new Date().toLocaleString('id-ID'), items });
-      saveState();
-      showToast('Laporan Stok Opname terkirim ke Owner!');
-    }
-
-    function handleAddStaffByManager(e) {
-      e.preventDefault();
-      appState.staff.push({
-        id: 'STF-' + Date.now().toString().slice(-4),
-        name: document.getElementById('mgr-new-staff-name').value.trim(),
-        storeId: session.storeId,
-        shift: document.getElementById('mgr-new-staff-shift').value,
-        pin: document.getElementById('mgr-new-staff-pin').value.trim(),
-        active: true
-      });
-      saveState(); e.target.reset(); renderManagerViews(); populateLoginDropdowns();
-      showToast('Staff ditambahkan!');
-    }
-
-    function updateStaffPinByMgr(id, pin) {
-      const s = appState.staff.find(x => x.id === id);
-      if (s && pin.trim().length >= 3) { s.pin = pin.trim(); saveState(); showToast('Password/PIN diperbarui'); }
-    }
-
-    function toggleStaffActive(id) {
-      const s = appState.staff.find(x => x.id === id);
-      if (s) { s.active = s.active === false; saveState(); renderManagerViews(); populateLoginDropdowns(); }
-    }
-
-    /* OWNER */
-    function openOwnerSection(sec) {
-      document.getElementById('own-menu-screen').classList.toggle('hidden', sec !== 'menu');
-      ['dashboard', 'stores', 'catalog', 'opname'].forEach(t => document.getElementById('own-tab-' + t).classList.toggle('hidden', t !== sec));
-      if (sec !== 'menu') renderOwnerViews();
-    }
-
+    function openOwnerSection(sec) { document.getElementById('own-menu-screen').classList.toggle('hidden', sec !== 'menu'); ['dashboard','stores','catalog','opname'].forEach(t => document.getElementById('own-tab-' + t).classList.toggle('hidden', t !== sec)); if (sec !== 'menu') renderOwnerViews(); }
     function renderOwnerViews() {
-      const totalSales = appState.transactions.reduce((a, b) => a + b.total, 0);
-      const totalGross = appState.transactions.reduce((a, b) => a + (b.grossProfit || 0), 0);
-      const totalExp = appState.expenses.reduce((a, b) => a + b.amount, 0);
-      document.getElementById('own-kpi-sales').textContent = formatRp(totalSales);
-      document.getElementById('own-kpi-gross').textContent = formatRp(totalGross);
-      document.getElementById('own-kpi-exp').textContent = formatRp(totalExp);
-      document.getElementById('own-kpi-tax').textContent = formatRp(Math.round(totalSales * 0.005));
+      const sales = appState.transactions.reduce((a,b)=>a+b.total,0); const gross = appState.transactions.reduce((a,b)=>a+(b.grossProfit||0),0); const exp = appState.expenses.reduce((a,b)=>a+b.amount,0);
+      document.getElementById('own-kpi-sales').textContent = formatRp(sales); document.getElementById('own-kpi-gross').textContent = formatRp(gross); document.getElementById('own-kpi-exp').textContent = formatRp(exp); document.getElementById('own-kpi-tax').textContent = formatRp(Math.round(sales*0.005));
       document.getElementById('own-opname-code-display').textContent = appState.owner.opnameCode;
-
-      document.getElementById('own-tx-body').innerHTML = appState.transactions.map(t => `
-        <tr><td>${t.id}</td><td>${t.storeId}</td><td>${t.cashierName} (${t.shift})</td><td>${t.method}</td><td class="text-right">${formatRp(t.total)}</td><td class="text-right">${formatRp(t.grossProfit)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada transaksi.</td></tr>';
-
-      document.getElementById('own-stores-body').innerHTML = Object.values(appState.stores).map(st => `
-        <tr><td><strong>${st.id}</strong></td><td>${st.name}</td><td class="text-right"><input type="number" value="${st.marginPct}" style="width:70px;padding:4px;border:1px solid var(--border);border-radius:6px;text-align:right;" onchange="updateStoreMargin('${st.id}', this.value)" /> %</td><td><span class="badge badge-green">Aktif</span></td></tr>`).join('');
-
-      document.getElementById('own-catalog-body').innerHTML = appState.catalog.map(c => {
-        const tot = appState.batches.filter(b => b.sku === c.sku).reduce((a, b) => a + b.qty, 0);
-        return `<tr><td>${c.sku}</td><td>${c.name}</td><td class="text-right">${formatRp(c.cost)}</td><td class="text-right">${tot}</td></tr>`;
-      }).join('');
-
-      document.getElementById('own-opname-list').innerHTML = appState.opnames.map(op => `
-        <div class="stat-box" style="margin-bottom:10px;">
-          <div class="row-between"><strong>${op.id} • ${op.storeId}</strong><span class="muted">${op.date} oleh ${op.by}</span></div>
-          <div class="muted" style="margin-top:6px;">${op.items.filter(i => i.diff !== 0).length} item ada selisih dari ${op.items.length} barang.</div>
-        </div>`).join('') || '<p class="muted">Belum ada laporan Stok Opname.</p>';
+      document.getElementById('own-tx-body').innerHTML = appState.transactions.map(t=>`<tr><td>${t.id}</td><td>${t.storeId}</td><td>${t.cashierName}</td><td>${t.method}</td><td class="text-right">${formatRp(t.total)}</td><td class="text-right">${formatRp(t.grossProfit)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Belum ada</td></tr>';
+      document.getElementById('own-stores-body').innerHTML = Object.values(appState.stores).map(s=>`<tr><td>${s.id}</td><td>${s.name}</td><td class="text-right">${s.marginPct}%</td><td><span class="badge badge-green">Aktif</span></td></tr>`).join('');
+      document.getElementById('own-catalog-body').innerHTML = appState.catalog.map(c=>{ const tot = appState.batches.filter(b=>b.sku===c.sku).reduce((a,b)=>a+b.qty,0); return `<tr><td>${c.sku}</td><td>${c.name}</td><td class="text-right">${formatRp(c.cost)}</td><td class="text-right">${tot}</td></tr>`; }).join('');
+      document.getElementById('own-opname-list').innerHTML = appState.opnames.map(o=>`<div class="stat-box" style="margin-bottom:8px;"><strong>${o.id} • ${o.storeId}</strong> <span class="muted">(${o.by} - ${o.date})</span></div>`).join('') || '<p class="muted">Belum ada laporan</p>';
     }
-
-    function updateStoreMargin(storeId, val) {
-      if (appState.stores[storeId]) { appState.stores[storeId].marginPct = Number(val || 0); saveState(); showToast(`Margin ${storeId} diperbarui`); }
-    }
-
-    function handleAddStore(e) {
-      e.preventDefault();
-      const id = document.getElementById('own-new-store-id').value.trim().toUpperCase();
-      const name = document.getElementById('own-new-store-name').value.trim();
-      const marginPct = Number(document.getElementById('own-new-store-margin').value || 20);
-      appState.stores[id] = { id, name, marginPct };
-      saveState(); e.target.reset(); renderOwnerViews(); showToast('Cabang ditambahkan!');
-    }
-
-    function handleAddProductOwner(e) {
-      e.preventDefault();
-      appState.catalog.push({
-        sku: document.getElementById('own-prod-sku').value.trim().toUpperCase(),
-        name: document.getElementById('own-prod-name').value.trim(),
-        cost: Number(document.getElementById('own-prod-cost').value || 0)
-      });
-      saveState(); e.target.reset(); renderOwnerViews(); showToast('Barang ditambahkan!');
-    }
-
-    function exportCatalogZeroStock() {
-      const payload = appState.catalog.map(c => ({ sku: c.sku, name: c.name, cost: c.cost, qty: 0 }));
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kasify-katalog-stok-0.json'; a.click();
-    }
-
-    function importCatalogJson(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const data = JSON.parse(reader.result);
-          if (Array.isArray(data)) {
-            data.forEach(item => {
-              if (item.sku && item.name && !appState.catalog.some(c => c.sku === item.sku)) {
-                appState.catalog.push({ sku: item.sku, name: item.name, cost: Number(item.cost || 0) });
-              }
-            });
-            saveState(); renderOwnerViews(); showToast('Katalog diimpor!');
-          }
-        } catch (err) { showToast('JSON tidak valid.'); }
-      };
-      reader.readAsText(file);
-    }
-
+    function handleAddStore(e) { e.preventDefault(); const id=document.getElementById('own-new-store-id').value.trim().toUpperCase(); appState.stores[id]={ id, name:document.getElementById('own-new-store-name').value.trim(), marginPct:Number(document.getElementById('own-new-store-margin').value||20) }; saveState(); e.target.reset(); renderOwnerViews(); }
+    function handleAddProductOwner(e) { e.preventDefault(); appState.catalog.push({ sku:document.getElementById('own-prod-sku').value.trim().toUpperCase(), name:document.getElementById('own-prod-name').value.trim(), cost:Number(document.getElementById('own-prod-cost').value||0) }); saveState(); e.target.reset(); renderOwnerViews(); }
+    function exportCatalogZeroStock() { const blob = new Blob([JSON.stringify(appState.catalog.map(c=>({sku:c.sku,name:c.name,cost:c.cost,qty:0})),null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='kasify-katalog.json'; a.click(); }
+    function importCatalogJson(e) { const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(Array.isArray(d)){ d.forEach(i=>{ if(i.sku&&i.name&&!appState.catalog.some(c=>c.sku===i.sku))appState.catalog.push({sku:i.sku,name:i.name,cost:Number(i.cost||0)}); }); saveState(); renderOwnerViews(); showToast('Diimpor'); } }catch(err){ showToast('JSON salah'); } }; r.readAsText(f); }
     function openOwnerSettingsModal() {
-      document.getElementById('set-owner-pin').value = appState.owner.pin;
-      document.getElementById('set-opname-code').value = appState.owner.opnameCode;
-      document.getElementById('set-firebase-url').value = appState.owner.firebaseUrl || '';
-      const storeOpts = Object.values(appState.stores).map(s => `<option value="${s.id}">${s.id} • ${s.name}</option>`).join('');
-      document.getElementById('set-mgr-store').innerHTML = storeOpts;
-      document.getElementById('set-stf-store').innerHTML = storeOpts;
-      renderSettingsAccounts();
-      openModal('modal-owner-settings');
+      document.getElementById('set-owner-pin').value = appState.owner.pin; document.getElementById('set-opname-code').value = appState.owner.opnameCode;
+      document.getElementById('set-store-address').value = appState.owner.address || 'Yeh Biu, Buleleng, Bali'; document.getElementById('set-firebase-url').value = appState.owner.firebaseUrl || '';
+      const opts = Object.values(appState.stores).map(s=>`<option value="${s.id}">${s.id} • ${s.name}</option>`).join('');
+      document.getElementById('set-mgr-store').innerHTML = opts; document.getElementById('set-stf-store').innerHTML = opts;
+      renderSettingsAccounts(); openModal('modal-owner-settings');
     }
-
     function renderSettingsAccounts() {
-      document.getElementById('set-mgr-list').innerHTML = appState.managers.map(m => `
-        <div class="stat-box row-between" style="padding:8px 12px;">
-          <div><strong>${m.name}</strong> (${m.storeId}) • ${m.shift}</div>
-          <div class="flex-gap"><button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteAccount('managers','${m.id}')">Hapus</button></div>
-        </div>`).join('') || '<div class="muted">Belum ada Kepala Toko.</div>';
-      document.getElementById('set-stf-list').innerHTML = appState.staff.map(s => `
-        <div class="stat-box row-between" style="padding:8px 12px;">
-          <div><strong>${s.name}</strong> (${s.storeId}) • ${s.shift}</div>
-          <div class="flex-gap"><button type="button" class="btn btn-danger-soft btn-sm" onclick="deleteAccount('staff','${s.id}')">Hapus</button></div>
-        </div>`).join('') || '<div class="muted">Belum ada Kasir/Staff.</div>';
+      document.getElementById('set-mgr-list').innerHTML = appState.managers.map(m=>`<div class="stat-box row-between" style="padding:8px 12px;"><div><strong>${m.name}</strong> (${m.storeId})</div><button class="btn btn-danger-soft btn-sm" onclick="deleteAccount('managers','${m.id}')">Hapus</button></div>`).join('') || '<div class="muted">Belum ada</div>';
+      document.getElementById('set-stf-list').innerHTML = appState.staff.map(s=>`<div class="stat-box row-between" style="padding:8px 12px;"><div><strong>${s.name}</strong> (${s.storeId})</div><button class="btn btn-danger-soft btn-sm" onclick="deleteAccount('staff','${s.id}')">Hapus</button></div>`).join('') || '<div class="muted">Belum ada</div>';
     }
-
     function saveOwnerAndCloudSettings(e) {
-      e.preventDefault();
-      appState.owner.pin = document.getElementById('set-owner-pin').value.trim();
-      appState.owner.opnameCode = document.getElementById('set-opname-code').value.trim();
-      appState.owner.firebaseUrl = document.getElementById('set-firebase-url').value.trim();
-      appState.owner.passwordChanged = true;
-      saveState();
-      updateCloudBadge();
-      renderOwnerViews();
-      showToast('Password Owner & Kode Stok Opname tersimpan!');
+      e.preventDefault(); appState.owner.pin = document.getElementById('set-owner-pin').value.trim(); appState.owner.opnameCode = document.getElementById('set-opname-code').value.trim();
+      appState.owner.address = document.getElementById('set-store-address').value.trim(); appState.owner.firebaseUrl = document.getElementById('set-firebase-url').value.trim(); appState.owner.passwordChanged = true;
+      saveState(); updateCloudBadge(); updateDateBanner(); renderOwnerViews(); showToast('Tersimpan!');
     }
+    function handleAddManagerByOwner(e) { e.preventDefault(); appState.managers.push({ id:'MGR-'+Date.now().toString().slice(-4), name:document.getElementById('set-mgr-name').value.trim(), storeId:document.getElementById('set-mgr-store').value, shift:document.getElementById('set-mgr-shift').value, pin:document.getElementById('set-mgr-pin').value.trim(), active:true }); saveState(); e.target.reset(); renderSettingsAccounts(); populateLoginDropdowns(); }
+    function handleAddStaffByOwner(e) { e.preventDefault(); appState.staff.push({ id:'STF-'+Date.now().toString().slice(-4), name:document.getElementById('set-stf-name').value.trim(), storeId:document.getElementById('set-stf-store').value, shift:document.getElementById('set-stf-shift').value, pin:document.getElementById('set-stf-pin').value.trim(), active:true }); saveState(); e.target.reset(); renderSettingsAccounts(); populateLoginDropdowns(); }
+    function deleteAccount(t,id) { appState[t]=appState[t].filter(x=>x.id!==id); saveState(); renderSettingsAccounts(); populateLoginDropdowns(); }
 
-    function handleAddManagerByOwner(e) {
-      e.preventDefault();
-      appState.managers.push({
-        id: 'MGR-' + Date.now().toString().slice(-4),
-        name: document.getElementById('set-mgr-name').value.trim(),
-        storeId: document.getElementById('set-mgr-store').value,
-        shift: document.getElementById('set-mgr-shift').value,
-        pin: document.getElementById('set-mgr-pin').value.trim(),
-        active: true
-      });
-      saveState(); e.target.reset(); renderSettingsAccounts(); populateLoginDropdowns(); showToast('Kepala Toko ditambahkan!');
-    }
-
-    function handleAddStaffByOwner(e) {
-      e.preventDefault();
-      appState.staff.push({
-        id: 'STF-' + Date.now().toString().slice(-4),
-        name: document.getElementById('set-stf-name').value.trim(),
-        storeId: document.getElementById('set-stf-store').value,
-        shift: document.getElementById('set-stf-shift').value,
-        pin: document.getElementById('set-stf-pin').value.trim(),
-        active: true
-      });
-      saveState(); e.target.reset(); renderSettingsAccounts(); populateLoginDropdowns(); showToast('Staff ditambahkan!');
-    }
-
-    function deleteAccount(type, id) {
-      appState[type] = appState[type].filter(x => x.id !== id);
-      saveState(); renderSettingsAccounts(); populateLoginDropdowns();
-    }
-
-    loadState();
-    switchLoginRole('owner');
-
-    window.addEventListener('load', () => {
-      setTimeout(() => {
-        const sp = document.getElementById('app-splash');
-        if (sp) sp.classList.add('fade-out');
-      }, 650);
-    });
-
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
+    loadState(); switchLoginRole('owner'); setInterval(updateDateBanner, 30000);
+    window.addEventListener('load', () => { setTimeout(() => { const sp=document.getElementById('app-splash'); if(sp)sp.classList.add('fade-out'); }, 500); });
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(()=>{}); }); }
   </script>
 </body>
 </html>
